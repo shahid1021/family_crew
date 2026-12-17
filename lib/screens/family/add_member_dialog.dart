@@ -18,6 +18,9 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   final _phoneController = TextEditingController();
   DateTime _dob = DateTime(1995, 1, 1);
   MemberCategory _category = MemberCategory.family;
+  int _generation = 1;
+  bool _generationEditedManually = false;
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -25,6 +28,41 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
     _relationController.dispose();
     _phoneController.dispose();
     super.dispose();
+  }
+
+  void _onRelationshipChanged(String value) {
+    if (_generationEditedManually) return;
+    final lower = value.trim().toLowerCase();
+    int? inferred;
+    if (lower.contains('grand')) {
+      inferred = -1;
+    } else if (lower.contains('father') ||
+        lower.contains('mother') ||
+        lower.contains('dad') ||
+        lower.contains('mom') ||
+        lower.contains('amma') ||
+        lower.contains('abba') ||
+        lower.contains('uncle') ||
+        lower.contains('aunt')) {
+      inferred = 0;
+    } else if (lower.contains('son') ||
+        lower.contains('daughter') ||
+        lower.contains('child') ||
+        lower.contains('nephew') ||
+        lower.contains('niece')) {
+      inferred = 2;
+    } else if (lower.contains('brother') ||
+        lower.contains('sister') ||
+        lower.contains('cousin') ||
+        lower.contains('spouse') ||
+        lower.contains('husband') ||
+        lower.contains('wife') ||
+        lower == 'me') {
+      inferred = 1;
+    }
+    if (inferred != null && inferred != _generation) {
+      setState(() => _generation = inferred!);
+    }
   }
 
   Future<void> _pickDob() async {
@@ -40,7 +78,8 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() || _isSaving) return;
+    setState(() => _isSaving = true);
 
     final newMember = FamilyMember(
       id: const Uuid().v4(),
@@ -51,15 +90,26 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
       phoneNumber: _phoneController.text.trim().isNotEmpty
           ? _phoneController.text.trim()
           : '+1 555-0199',
-      avatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+      generation: _generation,
+      avatarUrl:
+          'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
     );
 
-    await AppState().addMemberAndSync(newMember);
-    if (!mounted) return;
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${newMember.fullName} added to Family Crew!')),
-    );
+    try {
+      await AppState().addMemberAndSync(newMember);
+      if (!mounted) return;
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${newMember.fullName} added to Family Crew!')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save member: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
@@ -107,6 +157,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _relationController,
+                  onChanged: _onRelationshipChanged,
                   decoration: InputDecoration(
                     labelText: 'Relationship (e.g. Uncle, Cousin, Mother)',
                     border: OutlineInputBorder(
@@ -138,7 +189,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                 const SizedBox(height: 12),
                 // Category Dropdown
                 DropdownButtonFormField<MemberCategory>(
-                  value: _category,
+                  initialValue: _category,
                   decoration: InputDecoration(
                     labelText: 'Category',
                     border: OutlineInputBorder(
@@ -156,13 +207,51 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                     if (v != null) setState(() => _category = v);
                   },
                 ),
+                const SizedBox(height: 12),
+                // Family Tree Generation Dropdown
+                DropdownButtonFormField<int>(
+                  key: ValueKey(_generation),
+                  initialValue: _generation,
+                  decoration: InputDecoration(
+                    labelText: 'Tree Generation',
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                        value: -1, child: Text('Grandparents Tier')),
+                    DropdownMenuItem(
+                        value: 0, child: Text('Parents Tier')),
+                    DropdownMenuItem(
+                        value: 1, child: Text('My Generation (Siblings / Me)')),
+                    DropdownMenuItem(
+                        value: 2, child: Text('Children Tier')),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) {
+                      setState(() {
+                        _generation = v;
+                        _generationEditedManually = true;
+                      });
+                    }
+                  },
+                ),
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: _save,
-                    child: const Text('Add Member'),
+                    onPressed: _isSaving ? null : _save,
+                    child: _isSaving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Add Member'),
                   ),
                 ),
               ],

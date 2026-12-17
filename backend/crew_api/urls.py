@@ -1,0 +1,11 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("health/", views.health_check),
+    path("profiles/", views.create_or_update_profile),
+    path("profiles/<uuid:profile_id>/", views.get_profile),
+    path("members/", views.members_view),
+    path("events/", views.events_view),
+    path("photos/", views.photos_view),
+]

@@ -1,0 +1,260 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/event_item.dart';
+import '../models/family_member.dart';
+import '../models/user_profile.dart';
+
+/// REST API client that connects the Flutter app to the Django + PostgreSQL backend.
+class ApiBackend {
+  ApiBackend._();
+
+  static final ApiBackend instance = ApiBackend._();
+  static const String _profileIdKey = 'family_crew_profile_id';
+
+  String _baseUrl = '';
+  String? _profileId;
+  bool _isAvailable = false;
+
+  bool get isAvailable => _isAvailable;
+
+  Future<void> initialize() async {
+    const configuredUrl = String.fromEnvironment('API_BASE_URL');
+    _baseUrl = configuredUrl.trim().replaceAll(RegExp(r'/+$'), '');
+
+    final prefs = await SharedPreferences.getInstance();
+    _profileId = prefs.getString(_profileIdKey);
+
+    if (_baseUrl.isEmpty) {
+      debugPrint(
+        'PostgreSQL API is not configured. Start with '
+        '--dart-define=API_BASE_URL=http://10.0.2.2:8000 (Android emulator) '
+        'or http://127.0.0.1:8000 (Windows/Web).',
+      );
+      return;
+    }
+
+    _isAvailable = true;
+  }
+
+  Future<void> clearSession() async {
+    _profileId = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_profileIdKey);
+  }
+
+  Future<UserProfile?> loadUserProfile() async {
+    if (!_isAvailable || _profileId == null || _profileId!.isEmpty) {
+      return null;
+    }
+
+    final response = await http
+        .get(_uri('/api/profiles/$_profileId/'))
+        .timeout(const Duration(seconds: 10));
+
+    if (response.statusCode == 404) {
+      await clearSession();
+      return null;
+    }
+    _ensureOk(response);
+
+    final row = jsonDecode(response.body) as Map<String, dynamic>;
+    return _profileFromRow(row);
+  }
+
+  Future<UserProfile> saveUserProfile({
+    required String fullName,
+    required DateTime dateOfBirth,
+  }) async {
+    final payload = <String, dynamic>{
+      if (_profileId != null && _profileId!.isNotEmpty) 'id': _profileId,
+      'full_name': fullName,
+      'date_of_birth': _dateOnly(dateOfBirth),
+      'role': 'Me',
+    };
+
+    final response = await http
+        .post(
+          _uri('/api/profiles/'),
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode(payload),
+        )
+        .timeout(const Duration(seconds: 15));
+    _ensureOk(response);
+
+    final row = jsonDecode(response.body) as Map<String, dynamic>;
+    final profile = _profileFromRow(row);
+    _profileId = profile.id;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_profileIdKey, profile.id);
+    return profile;
+  }
+
+  Future<List<FamilyMember>> loadMembers() async {
+    final ownerId = _profileId;
+    if (!_isAvailable || ownerId == null || ownerId.isEmpty) return [];
+
+    final response = await http
+        .get(_uri('/api/members/', {'owner_id': ownerId}))
+        .timeout(const Duration(seconds: 10));
+    _ensureOk(response);
+
+    final rows = jsonDecode(response.body) as List<dynamic>;
+    return rows
+        .map((row) => _memberFromRow(row as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveMember(FamilyMember member) async {
+    final ownerId = _requireProfileId();
+    final response = await http
+        .post(
+          _uri('/api/members/'),
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'id': member.id,
+            'owner_id': ownerId,
+            'full_name': member.fullName,
+            'relationship': member.relationship,
+            'category': member.category.name,
+            'date_of_birth': _dateOnly(member.dateOfBirth),
+            'phone_number': member.phoneNumber,
+            'avatar_url': member.avatarUrl,
+            'generation': member.generation,
+            'spouse_id': member.spouseId,
+            'parent_ids': member.parentIds,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    _ensureOk(response);
+  }
+
+  Future<List<EventItem>> loadEvents() async {
+    final ownerId = _profileId;
+    if (!_isAvailable || ownerId == null || ownerId.isEmpty) return [];
+
+    final response = await http
+        .get(_uri('/api/events/', {'owner_id': ownerId}))
+        .timeout(const Duration(seconds: 10));
+    _ensureOk(response);
+
+    final rows = jsonDecode(response.body) as List<dynamic>;
+    return rows
+        .map((row) => _eventFromRow(row as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveEvent(EventItem event) async {
+    final ownerId = _requireProfileId();
+    final response = await http
+        .post(
+          _uri('/api/events/'),
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'id': event.id,
+            'owner_id': ownerId,
+            'title': event.title,
+            'subtitle': event.subtitle,
+            'event_date': _dateOnly(event.date),
+            'event_type': event.type.name,
+            'member_id': event.memberId,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    _ensureOk(response);
+  }
+
+  Future<String> uploadPhoto({
+    required String memberId,
+    required Uint8List bytes,
+    required String fileName,
+    String caption = '',
+  }) async {
+    final ownerId = _requireProfileId();
+    final request = http.MultipartRequest('POST', _uri('/api/photos/'))
+      ..fields['owner_id'] = ownerId
+      ..fields['member_id'] = memberId
+      ..fields['caption'] = caption
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: fileName),
+      );
+
+    final streamed = await request.send().timeout(const Duration(seconds: 30));
+    final response = await http.Response.fromStream(streamed);
+    _ensureOk(response);
+
+    final row = jsonDecode(response.body) as Map<String, dynamic>;
+    return row['url'] as String? ?? '';
+  }
+
+  Uri _uri(String path, [Map<String, String>? query]) {
+    final base = Uri.parse(_baseUrl);
+    return base.replace(path: '${base.path}$path', queryParameters: query);
+  }
+
+  String _requireProfileId() {
+    final ownerId = _profileId;
+    if (ownerId == null || ownerId.isEmpty) {
+      throw StateError('No registered profile ID found on this device.');
+    }
+    return ownerId;
+  }
+
+  void _ensureOk(http.Response response) {
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpException(
+        'API error ${response.statusCode}: ${response.body}',
+      );
+    }
+  }
+
+  UserProfile _profileFromRow(Map<String, dynamic> row) => UserProfile.fromJson({
+        'id': row['id'],
+        'fullName': row['full_name'],
+        'dateOfBirth': row['date_of_birth'],
+        'role': row['role'],
+        'avatarUrl': row['avatar_url'] ?? '',
+      });
+
+  FamilyMember _memberFromRow(Map<String, dynamic> row) => FamilyMember(
+        id: row['id'] as String,
+        fullName: row['full_name'] as String,
+        relationship: row['relationship'] as String,
+        category: MemberCategory.values.firstWhere(
+          (value) => value.name == row['category'],
+          orElse: () => MemberCategory.family,
+        ),
+        dateOfBirth: DateTime.parse(row['date_of_birth'] as String),
+        phoneNumber: row['phone_number'] as String? ?? '',
+        avatarUrl: row['avatar_url'] as String? ?? '',
+        generation: row['generation'] as int? ?? 0,
+        spouseId: row['spouse_id'] as String?,
+        parentIds: List<String>.from(row['parent_ids'] as List? ?? const []),
+      );
+
+  EventItem _eventFromRow(Map<String, dynamic> row) => EventItem(
+        id: row['id'] as String,
+        title: row['title'] as String,
+        subtitle: row['subtitle'] as String? ?? '',
+        date: DateTime.parse(row['event_date'] as String),
+        type: EventType.values.firstWhere(
+          (value) => value.name == row['event_type'],
+          orElse: () => EventType.other,
+        ),
+        memberId: row['member_id'] as String?,
+      );
+
+  String _dateOnly(DateTime value) => value.toIso8601String().substring(0, 10);
+}
+
+class HttpException implements Exception {
+  final String message;
+  const HttpException(this.message);
+
+  @override
+  String toString() => message;
+}

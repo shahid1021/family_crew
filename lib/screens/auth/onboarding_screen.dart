@@ -80,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Supabase is taking too long to respond. Check your connection.',
+            'Backend server is taking too long to respond. Check API_BASE_URL and server status.',
           ),
         ),
       );

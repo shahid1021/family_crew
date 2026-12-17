@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import '../models/user_profile.dart';
 import '../models/family_member.dart';
 import '../models/event_item.dart';
-import 'supabase_backend.dart';
+import 'api_backend.dart';
 
 class AppState extends ChangeNotifier {
   // Singleton pattern for easy global access across screens
@@ -12,7 +12,7 @@ class AppState extends ChangeNotifier {
     _initDefaultData();
   }
 
-  final SupabaseBackend _backend = SupabaseBackend.instance;
+  final ApiBackend _backend = ApiBackend.instance;
 
   UserProfile? _currentUser;
   UserProfile? get currentUser => _currentUser;
@@ -54,10 +54,15 @@ class AppState extends ChangeNotifier {
     required DateTime dateOfBirth,
   }) async {
     if (_backend.isAvailable) {
+      final isFirstSetup = _currentUser == null;
       _currentUser = await _backend.saveUserProfile(
         fullName: fullName,
         dateOfBirth: dateOfBirth,
       );
+      if (isFirstSetup) {
+        _members = await _backend.loadMembers();
+        _events = await _backend.loadEvents();
+      }
     } else {
       registerUser(fullName: fullName, dateOfBirth: dateOfBirth);
       return;
@@ -67,16 +72,24 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadFromBackend() async {
     if (!_backend.isAvailable) return;
-    final profile = await _backend.loadUserProfile();
-    if (profile == null) return;
-    _currentUser = profile;
-    _members = await _backend.loadMembers();
-    _events = await _backend.loadEvents();
-    notifyListeners();
+    try {
+      final profile = await _backend.loadUserProfile();
+      if (profile == null) return;
+      _currentUser = profile;
+      _members = await _backend.loadMembers();
+      _events = await _backend.loadEvents();
+      notifyListeners();
+    } catch (error) {
+      debugPrint('Failed to load state from PostgreSQL API: $error');
+    }
   }
 
   void resetUserForTesting() {
     _currentUser = null;
+    if (_backend.isAvailable) {
+      _backend.clearSession();
+      _initDefaultData();
+    }
     notifyListeners();
   }
 
