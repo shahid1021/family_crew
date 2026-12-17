@@ -84,7 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ),
       );
-    } on Exception catch (error) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Registration failed: $error')),

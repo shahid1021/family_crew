@@ -14,40 +14,88 @@ class ApiBackend {
 
   static final ApiBackend instance = ApiBackend._();
   static const String _profileIdKey = 'family_crew_profile_id';
+  static const String _localProfileKey = 'family_crew_local_profile';
 
   String _baseUrl = '';
   String? _profileId;
   bool _isAvailable = false;
 
   bool get isAvailable => _isAvailable;
+  String get baseUrl => _baseUrl;
 
   Future<void> initialize() async {
     const configuredUrl = String.fromEnvironment('API_BASE_URL');
-    _baseUrl = configuredUrl.trim().replaceAll(RegExp(r'/+$'), '');
+    final trimmed = configuredUrl.trim().replaceAll(RegExp(r'/+$'), '');
 
     final prefs = await SharedPreferences.getInstance();
     _profileId = prefs.getString(_profileIdKey);
 
-    if (_baseUrl.isEmpty) {
-      debugPrint(
-        'PostgreSQL API is not configured. Start with '
-        '--dart-define=API_BASE_URL=http://10.0.2.2:8000 (Android emulator) '
-        'or http://127.0.0.1:8000 (Windows/Web).',
-      );
+    if (trimmed.isNotEmpty) {
+      _baseUrl = trimmed;
+      _isAvailable = true;
       return;
     }
 
-    _isAvailable = true;
+    // Auto-detect a locally running Django server when API_BASE_URL wasn't passed.
+    final candidates = (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+        ? const ['http://10.0.2.2:8000', 'http://127.0.0.1:8000']
+        : const ['http://127.0.0.1:8000'];
+
+    for (final candidate in candidates) {
+      if (await _checkHealth(candidate)) {
+        _baseUrl = candidate;
+        _isAvailable = true;
+        debugPrint('Connected to PostgreSQL API at $_baseUrl');
+        return;
+      }
+    }
+
+    debugPrint(
+      'PostgreSQL API is not reachable. Running in local device mode. '
+      'Start backend with "python manage.py runserver 0.0.0.0:8000" or pass '
+      '--dart-define=API_BASE_URL=http://<YOUR_PC_IP>:8000.',
+    );
+  }
+
+  Future<bool> _checkHealth(String url) async {
+    try {
+      final response = await http
+          .get(Uri.parse('$url/api/health/'))
+          .timeout(const Duration(seconds: 2));
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> saveLocalProfile(UserProfile profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_localProfileKey, jsonEncode(profile.toJson()));
+  }
+
+  Future<UserProfile?> loadLocalProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_localProfileKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<void> clearSession() async {
     _profileId = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_profileIdKey);
+    await prefs.remove(_localProfileKey);
   }
 
   Future<UserProfile?> loadUserProfile() async {
-    if (!_isAvailable || _profileId == null || _profileId!.isEmpty) {
+    if (!_isAvailable) {
+      return loadLocalProfile();
+    }
+    if (_profileId == null || _profileId!.isEmpty) {
       return null;
     }
 
@@ -62,7 +110,9 @@ class ApiBackend {
     _ensureOk(response);
 
     final row = jsonDecode(response.body) as Map<String, dynamic>;
-    return _profileFromRow(row);
+    final profile = _profileFromRow(row);
+    await saveLocalProfile(profile);
+    return profile;
   }
 
   Future<UserProfile> saveUserProfile({
@@ -91,6 +141,7 @@ class ApiBackend {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_profileIdKey, profile.id);
+    await saveLocalProfile(profile);
     return profile;
   }
 

@@ -65,31 +65,31 @@ class AppState extends ChangeNotifier {
       }
     } else {
       registerUser(fullName: fullName, dateOfBirth: dateOfBirth);
+      await _backend.saveLocalProfile(_currentUser!);
       return;
     }
     notifyListeners();
   }
 
   Future<void> loadFromBackend() async {
-    if (!_backend.isAvailable) return;
     try {
       final profile = await _backend.loadUserProfile();
       if (profile == null) return;
       _currentUser = profile;
-      _members = await _backend.loadMembers();
-      _events = await _backend.loadEvents();
+      if (_backend.isAvailable) {
+        _members = await _backend.loadMembers();
+        _events = await _backend.loadEvents();
+      }
       notifyListeners();
     } catch (error) {
-      debugPrint('Failed to load state from PostgreSQL API: $error');
+      debugPrint('Failed to load state from backend: $error');
     }
   }
 
   void resetUserForTesting() {
     _currentUser = null;
-    if (_backend.isAvailable) {
-      _backend.clearSession();
-      _initDefaultData();
-    }
+    _backend.clearSession();
+    _initDefaultData();
     notifyListeners();
   }
 

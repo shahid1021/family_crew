@@ -22,12 +22,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final appState = AppState();
-    final user = appState.currentUser;
-    final userName = user?.fullName ?? 'Vrishitha';
-    final memberCount = appState.members.length;
-    final eventCount = appState.events.length;
 
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final user = appState.currentUser;
+        final userName = user?.fullName ?? 'User';
+        final memberCount = appState.members.length;
+        final eventCount = appState.events.length;
+
+        return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppTheme.background,
       drawer: _buildDrawer(context, appState, userName),
@@ -208,6 +212,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           ),
         ),
       ),
+        );
+      },
     );
   }
 
