@@ -1,0 +1,2983 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R] /Count 6 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+7 0 obj
+<< /Type /Page
+   /Parent 2 0 R
+   /MediaBox [0 0 595.28 841.89]
+   /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>
+   /Contents 8 0 R
+>>
+endobj
+8 0 obj
+<< /Length 8821 >>
+stream
+0.980 0.980 0.990 rg
+0.00 0.00 595.28 841.89 re
+f
+0.430 0.330 0.670 rg
+0.00 810.00 595.28 32.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 10.00 Tf
+1 0 0 1 36.00 822.00 Tm
+(FAMILY CREW - MOBILE APP PROJECT PLAN) Tj
+ET
+Q
+q
+0.850 0.800 0.950 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 480.00 822.00 Tm
+(CONFIDENTIAL) Tj
+ET
+Q
+0.850 0.850 0.880 RG
+0.70 w
+36.00 35.00 m
+559.28 35.00 l
+S
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 36.00 22.00 Tm
+(Family Crew | Flutter Cross-Platform Architecture & UI Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 500.00 22.00 Tm
+(Page 1 of 6) Tj
+ET
+Q
+0.940 0.920 0.980 rg
+0.620 0.540 0.820 RG
+1.50 w
+36.00 680.00 523.28 115.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 24.00 Tf
+1 0 0 1 52.00 762.00 Tm
+(FAMILY CREW) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 12.00 Tf
+1 0 0 1 52.00 742.00 Tm
+(Cross-Platform Flutter Mobile Application - Project Architecture & UI Plan) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 10.00 Tf
+1 0 0 1 52.00 724.00 Tm
+(Derived from Initial Handwritten Notes and UI Flow Blueprint) Tj
+ET
+Q
+0.430 0.330 0.670 rg
+52.00 694.00 90.00 20.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 62.00 700.00 Tm
+(Flutter / Dart) Tj
+ET
+Q
+0.620 0.540 0.820 rg
+150.00 694.00 120.00 20.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 158.00 700.00 Tm
+(One-Time Onboard) Tj
+ET
+Q
+0.280 0.650 0.550 rg
+278.00 694.00 130.00 20.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 286.00 700.00 Tm
+(Unlimited Cloud Vault) Tj
+ET
+Q
+0.850 0.450 0.350 rg
+416.00 694.00 125.00 20.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 424.00 700.00 Tm
+(Interactive Family Tree) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 525.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 637.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 646.00 Tm
+(1. Executive Summary & Core Objectives) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 646.00 Tm
+(Target: Android & iOS) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 618.00 Tm
+(Family Crew is a private, family-centric mobile application built using Flutter. It is designed to preserve family memories,) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 605.00 Tm
+(visualize generational lineage, and ensure no special milestone \(birthdays, anniversaries\) is ever missed. Unlike cluttered social) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 592.00 Tm
+(networks, Family Crew provides a high-trust, ad-free private sanctuary specifically tailored for nuclear and extended families.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 579.00 Tm
+() Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 50.00 566.00 Tm
+(Key Product Characteristics:) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 50.00 553.00 Tm
+(- ) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 62.00 553.00 Tm
+(Ultra-Frictionless Onboarding: No complex password creation. One-time setup asking only Full Name and Date of Birth.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 50.00 540.00 Tm
+(- ) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 62.00 540.00 Tm
+(Dashboard-First Navigation: No bottom tab navigation bar cluttering the screen; all features are accessible via rich dashboard cards.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 50.00 527.00 Tm
+(- ) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 62.00 527.00 Tm
+(Unlimited Photo Vault Architecture: Smart client-side compression \(WebP\) combined with low-cost object storage \(e.g. Cloudflare R2\).) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 50.00 514.00 Tm
+(- ) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 62.00 514.00 Tm
+(Automated Family Celebrations: Instant morning notifications and one-tap WhatsApp greetings with latest photo attachments.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 60.00 523.28 450.00 re
+B
+0.930 0.900 0.980 rg
+36.00 482.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 491.00 Tm
+(2. Requirements Traceability Matrix \(From Handwritten Notes\)) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 491.00 Tm
+(Direct Mapping) Tj
+ET
+Q
+0.920 0.900 0.960 rg
+46.00 465.00 503.00 22.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 48.00 472.00 Tm
+(Handwritten Requirement) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 208.00 472.00 Tm
+(Feature Specification) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 368.00 472.00 Tm
+(Technical Strategy) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 421.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 445.00 Tm
+(Stores everyone photo) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 445.00 Tm
+(Centralized Family Media Vault) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 449.00 Tm
+(Client-side image compression \(WebP\)) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 438.00 Tm
+(+ Cloud Object Storage \(R2/S3\). Tagged by member and album.) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 377.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 401.00 Tm
+(Storage should be unlimited) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 401.00 Tm
+(Virtually Costless Storage Strategy) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 405.00 Tm
+(Original 6MB photos compressed to R2) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 394.00 Tm
+(180KB with near-lossless clarity; Cloudflare has $0 egress fees.) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 333.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 357.00 Tm
+(Categorize by family) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 357.00 Tm
+(Hierarchical Branch & Group Tagging) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 361.00 Tm
+(Group members by Nuclear Family, and) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 350.00 Tm
+(Relatives, In-Laws, Ancestors. Quick filter tabs \(All, Family, Relatives\).) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 289.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 313.00 Tm
+(Add people's Birthday & notify) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 313.00 Tm
+(Automated Birthday Alert System) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 317.00 Tm
+(Member birthdates stored with age AM) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 306.00 Tm
+(calculation. Daily 8:00 push notifications sent to all members.) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 245.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 269.00 Tm
+(WhatsApp greeting + latest photo) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 269.00 Tm
+(One-Tap WhatsApp Group Dispatcher) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 273.00 Tm
+(Deep link / intent sharing birthday) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 262.00 Tm
+(\(whatsapp://\) pre-populating personalized wish and latest member photo.) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 201.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 225.00 Tm
+(Family tree screen to view/add) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 225.00 Tm
+(Multi-Generational Interactive Tree) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 229.00 Tm
+(Visual canvas with pan/zoom; displays) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 218.00 Tm
+(grandparents, parents, siblings with photos, names, and relationships.) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 157.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 181.00 Tm
+(One-time sign up \(Name + DOB\)) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 181.00 Tm
+(Frictionless First-Launch Auth) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 185.00 Tm
+(Shared preferences persistence. Ask &) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 174.00 Tm
+(Name DOB once; automatically enters Home Dashboard thereafter.) Tj
+ET
+Q
+0.990 0.990 1.000 rg
+0.920 0.920 0.950 RG
+0.50 w
+46.00 113.00 503.00 40.00 re
+B
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 50.00 137.00 Tm
+(No navigation buttons on Home) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 210.00 137.00 Tm
+(Clean Grid Dashboard Experience) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 141.00 Tm
+(Eliminate bottom navigation bar; +) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 370.00 130.00 Tm
+(2-column feature tiles Quick View cards provide direct single-tap access.) Tj
+ET
+Q
+
+endstream
+endobj
+9 0 obj
+<< /Type /Page
+   /Parent 2 0 R
+   /MediaBox [0 0 595.28 841.89]
+   /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>
+   /Contents 10 0 R
+>>
+endobj
+10 0 obj
+<< /Length 6197 >>
+stream
+0.980 0.980 0.990 rg
+0.00 0.00 595.28 841.89 re
+f
+0.430 0.330 0.670 rg
+0.00 810.00 595.28 32.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 10.00 Tf
+1 0 0 1 36.00 822.00 Tm
+(FAMILY CREW - MOBILE APP PROJECT PLAN) Tj
+ET
+Q
+q
+0.850 0.800 0.950 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 480.00 822.00 Tm
+(CONFIDENTIAL) Tj
+ET
+Q
+0.850 0.850 0.880 RG
+0.70 w
+36.00 35.00 m
+559.28 35.00 l
+S
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 36.00 22.00 Tm
+(Family Crew | Flutter Cross-Platform Architecture & UI Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 500.00 22.00 Tm
+(Page 2 of 6) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 735.00 523.28 55.00 re
+B
+0.930 0.900 0.980 rg
+36.00 762.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 771.00 Tm
+(3. UI/UX Screen Architecture \(Matching Provided UI Flow\)) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 771.00 Tm
+(8 Core Screens) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 750.00 Tm
+(The application interface adheres strictly to a modern pastel lavender/purple palette with rounded cards,) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 738.00 Tm
+(clean typography, and intuitive single-tap navigation directly from the Home Dashboard.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 580.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 692.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 701.00 Tm
+(Screen 1: Splash & Brand Launch) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 701.00 Tm
+(Auto-Authentication Gate) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 670.00 Tm
+(? Visuals:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 104.00 670.00 Tm
+( Central illustrated family tree icon, 'Family Crew' branding, and loading progress indicator.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 652.00 Tm
+(? Logic:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 93.60 652.00 Tm
+( Inspects local persistent storage on startup \(SharedPreferences\).) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 634.00 Tm
+(? Routing Rule:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 130.00 634.00 Tm
+( If profile is registered -> Jump directly to Home Dashboard.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 52.00 616.00 Tm
+(? If first-time user -> Smoothly animate to One-Time Onboarding Screen.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 425.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 537.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 546.00 Tm
+(Screen 2: One-Time Onboarding \(Sign Up\)) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 546.00 Tm
+(Frictionless Single Setup) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 515.00 Tm
+(? Requirement:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 124.80 515.00 Tm
+( User creates profile only once; no email confirmation or password barrier.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 497.00 Tm
+(? Inputs:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 98.80 497.00 Tm
+( Full Name \(person icon\), Date of Birth with interactive date picker \(calendar icon\).) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 479.00 Tm
+(? Action:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 98.80 479.00 Tm
+( 'Register' purple gradient CTA button.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 461.00 Tm
+(? Logic:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 93.60 461.00 Tm
+( Saves profile locally/in cloud, registers current device token, transitions to Home.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 270.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 382.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 391.00 Tm
+(Screen 3: Home / Dashboard) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 391.00 Tm
+(Central Command \(No Bottom Bar\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 360.00 Tm
+(? Top App Bar:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 124.80 360.00 Tm
+( Hamburger menu icon, user avatar, 'Hello, {Name} ?' subtitle.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 342.00 Tm
+(? 2x3 Action Grid:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 145.60 342.00 Tm
+( My Family, Calendar, Special Days, Family Tree, Contacts, Photo Vault.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 324.00 Tm
+(? Quick View Carousel:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 166.40 324.00 Tm
+( '5 Family Members >', '2 Upcoming Events >'.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 306.00 Tm
+(? Design Note:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 124.80 306.00 Tm
+( Pure fullscreen dashboard without bottom navigation bar clutter.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 115.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 227.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 236.00 Tm
+(Screen 4: My Family \(List View\)) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 236.00 Tm
+(Categorized Member Directory) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 205.00 Tm
+(? Header:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 98.80 205.00 Tm
+( Back navigation arrow, 'My Family' title, '+' floating add button.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 187.00 Tm
+(? Filter Tabs:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 124.80 187.00 Tm
+( 'All', 'Family', 'Relatives', 'Others' horizontal pills.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 169.00 Tm
+(? Member Card:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 124.80 169.00 Tm
+( Circular photo avatar, Name, Relationship title \(Father, Sister, etc.\).) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 151.00 Tm
+(? Quick Actions:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 135.20 151.00 Tm
+( Direct phone dialer icon, WhatsApp launcher, tap to view personal gallery.) Tj
+ET
+Q
+
+endstream
+endobj
+11 0 obj
+<< /Type /Page
+   /Parent 2 0 R
+   /MediaBox [0 0 595.28 841.89]
+   /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>
+   /Contents 12 0 R
+>>
+endobj
+12 0 obj
+<< /Length 6388 >>
+stream
+0.980 0.980 0.990 rg
+0.00 0.00 595.28 841.89 re
+f
+0.430 0.330 0.670 rg
+0.00 810.00 595.28 32.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 10.00 Tf
+1 0 0 1 36.00 822.00 Tm
+(FAMILY CREW - MOBILE APP PROJECT PLAN) Tj
+ET
+Q
+q
+0.850 0.800 0.950 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 480.00 822.00 Tm
+(CONFIDENTIAL) Tj
+ET
+Q
+0.850 0.850 0.880 RG
+0.70 w
+36.00 35.00 m
+559.28 35.00 l
+S
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 36.00 22.00 Tm
+(Family Crew | Flutter Cross-Platform Architecture & UI Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 500.00 22.00 Tm
+(Page 3 of 6) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 735.00 523.28 55.00 re
+B
+0.930 0.900 0.980 rg
+36.00 762.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 771.00 Tm
+(3. UI/UX Screen Architecture \(Continued\)) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 771.00 Tm
+(Screens 5 through 8) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 750.00 Tm
+(Detailed interaction blueprints for Calendar, Special Occasions, Family Tree, and Photo Vault.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 50.00 738.00 Tm
+(All screens include standard back navigation returning immediately to the Home Dashboard.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 580.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 692.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 701.00 Tm
+(Screen 5: Interactive Calendar) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 701.00 Tm
+(Monthly Overview & Milestones) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 670.00 Tm
+(? Header:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 98.80 670.00 Tm
+( Month selector \(< November 2026 >\) with forward/backward month navigation.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 652.00 Tm
+(? Monthly Grid:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 130.00 652.00 Tm
+( Days of week \(Mon-Sun\), date cells with purple indicators for today.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 634.00 Tm
+(? Event Markers:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 135.20 634.00 Tm
+( Purple dot badges on dates having birthdays or anniversaries.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 616.00 Tm
+(? Upcoming Events:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 145.60 616.00 Tm
+( Card feed below grid with milestone tags \('Amma's Birthday - Nov 12'\).) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 425.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 537.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 546.00 Tm
+(Screen 6: Special Days & Celebrations) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 546.00 Tm
+(Occasion Tracker & WhatsApp Launcher) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 515.00 Tm
+(? Categorized Cards:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 156.00 515.00 Tm
+( 'Birthdays \(3 members\)', 'Anniversaries \(1 event\)', 'Other Occasions \(2\)'.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 497.00 Tm
+(? Celebratory Art:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 145.60 497.00 Tm
+( Pastel gift box banner with celebration confetti illustrations.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 479.00 Tm
+(? One-Tap Greeting:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 150.80 479.00 Tm
+( Green WhatsApp button next to each birthday item.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 461.00 Tm
+(? Pre-Composed Payload:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 171.60 461.00 Tm
+( Sends greeting message + latest member photo to WhatsApp.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 270.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 382.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 391.00 Tm
+(Screen 7: Interactive Family Tree) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 391.00 Tm
+(Multi-Generational Hierarchy) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 360.00 Tm
+(? Visual Graph:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 130.00 360.00 Tm
+( Multi-tier organizational tree supporting zoom, pinch, and free pan.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 342.00 Tm
+(? Generational Layers:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 166.40 342.00 Tm
+( Grandparents \(Top\) -> Parents \(Middle\) -> Siblings/Children \(Bottom\).) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 324.00 Tm
+(? Node Design:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 124.80 324.00 Tm
+( Rounded lavender card with avatar image, bold name, and relationship badge.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 306.00 Tm
+(? Interactivity:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 135.20 306.00 Tm
+( Tap node to view profile/photos; tap '+' to append child, parent, or spouse.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 115.00 523.28 140.00 re
+B
+0.930 0.900 0.980 rg
+36.00 227.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 236.00 Tm
+(Screen 8: Photo Vault & Personal Gallery) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 236.00 Tm
+(Unlimited Memory Archive) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 205.00 Tm
+(? Vault Grid:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 119.60 205.00 Tm
+( High-performance staggered photo grid categorized by family member.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 187.00 Tm
+(? Storage Status:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 140.40 187.00 Tm
+( Unlimited tier cloud sync indicator with client-side WebP compression stats.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 169.00 Tm
+(? Photo Actions:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 135.20 169.00 Tm
+( Fullscreen preview, zoom, download, share to WhatsApp, and set as latest profile photo.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 151.00 Tm
+(? Upload Modal:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 130.00 151.00 Tm
+( Camera/Gallery picker with automated multi-resolution thumbnail generation.) Tj
+ET
+Q
+
+endstream
+endobj
+13 0 obj
+<< /Type /Page
+   /Parent 2 0 R
+   /MediaBox [0 0 595.28 841.89]
+   /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>
+   /Contents 14 0 R
+>>
+endobj
+14 0 obj
+<< /Length 10019 >>
+stream
+0.980 0.980 0.990 rg
+0.00 0.00 595.28 841.89 re
+f
+0.430 0.330 0.670 rg
+0.00 810.00 595.28 32.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 10.00 Tf
+1 0 0 1 36.00 822.00 Tm
+(FAMILY CREW - MOBILE APP PROJECT PLAN) Tj
+ET
+Q
+q
+0.850 0.800 0.950 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 480.00 822.00 Tm
+(CONFIDENTIAL) Tj
+ET
+Q
+0.850 0.850 0.880 RG
+0.70 w
+36.00 35.00 m
+559.28 35.00 l
+S
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 36.00 22.00 Tm
+(Family Crew | Flutter Cross-Platform Architecture & UI Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 500.00 22.00 Tm
+(Page 4 of 6) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 575.00 523.28 220.00 re
+B
+0.930 0.900 0.980 rg
+36.00 767.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 776.00 Tm
+(4. The 'Unlimited' Storage Architecture Solution) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 776.00 Tm
+(Zero-Egress Strategy) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 750.00 Tm
+(The Challenge:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 750.00 Tm
+(Smartphones capture 12-48 megapixel photos \(4MB to 12MB each\). Without compression, a family of 10) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 734.00 Tm
+(uploading 1,000 photos per year consumes ~100GB, leading to prohibitive cloud hosting bills.) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 718.00 Tm
+(The Solution \(3-Pillar Strategy\):) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 702.00 Tm
+(1. Client-Side WebP Compression:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 702.00 Tm
+(Using Flutter's flutter_image_compress before upload. Reduces 8MB JPEG to 200KB WebP) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 686.00 Tm
+(with 96% perceptual quality retention. 10,000 photos consume only ~2 GB!) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 670.00 Tm
+(2. Cloudflare R2 Object Storage:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 670.00 Tm
+(Unlike AWS S3 or Google Cloud Storage, Cloudflare R2 charges $0.00 for data egress \(download\)) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 654.00 Tm
+(and $0.015 per GB/month. 100,000 family photos costs less than $0.50/month!) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 52.00 638.00 Tm
+(3. Multi-Tier Resolution Pipeline:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 638.00 Tm
+(Stores 3 variants per photo: Thumbnail \(150x150, 15KB\) for Family Tree nodes,) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 180.00 622.00 Tm
+(Medium \(800x800, 75KB\) for Gallery feeds, and Full \(1600x1600, 250KB\) for zoomable viewing.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 60.00 523.28 495.00 re
+B
+0.930 0.900 0.980 rg
+36.00 527.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 536.00 Tm
+(5. Database Schema & Relational Blueprint) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 536.00 Tm
+(Firestore / Supabase) Tj
+ET
+Q
+0.980 0.970 1.000 rg
+0.620 0.540 0.820 RG
+0.80 w
+50.00 310.00 240.00 200.00 re
+B
+0.430 0.330 0.670 rg
+50.00 488.00 240.00 22.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 58.00 495.00 Tm
+(UserModel \(Current App Owner\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 472.00 Tm
+(id:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 71.60 472.00 Tm
+( String \(UUID\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 453.00 Tm
+(fullName:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 100.40 453.00 Tm
+( String \('Vrishitha'\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 434.00 Tm
+(dateOfBirth:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 114.80 434.00 Tm
+( DateTime \(1998-05-14\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 415.00 Tm
+(avatarUrl:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 105.20 415.00 Tm
+( String?) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 396.00 Tm
+(role:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 81.20 396.00 Tm
+( String \('Sister / Daughter'\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 377.00 Tm
+(familyId:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 100.40 377.00 Tm
+( String \(Links to family crew\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 358.00 Tm
+(fcmToken:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 100.40 358.00 Tm
+( String \(For push notifications\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 339.00 Tm
+(registeredAt:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 119.60 339.00 Tm
+( DateTime) Tj
+ET
+Q
+0.980 0.970 1.000 rg
+0.620 0.540 0.820 RG
+0.80 w
+305.00 310.00 240.00 200.00 re
+B
+0.430 0.330 0.670 rg
+305.00 488.00 240.00 22.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 313.00 495.00 Tm
+(FamilyMemberModel) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 472.00 Tm
+(id:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 326.60 472.00 Tm
+( String \(UUID\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 453.00 Tm
+(fullName:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 355.40 453.00 Tm
+( String \('Abdul Kareem'\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 434.00 Tm
+(relationship:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 374.60 434.00 Tm
+( String \('Father'\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 415.00 Tm
+(category:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 355.40 415.00 Tm
+( Enum [Family, Relatives, Others]) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 396.00 Tm
+(dateOfBirth:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 369.80 396.00 Tm
+( DateTime \(1968-11-25\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 377.00 Tm
+(phoneNumber:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 369.80 377.00 Tm
+( String?) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 358.00 Tm
+(avatarUrl:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 360.20 358.00 Tm
+( String) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 339.00 Tm
+(parentIds:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 360.20 339.00 Tm
+( List<String> \(For family tree\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 320.00 Tm
+(spouseId:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 355.40 320.00 Tm
+( String?) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 301.00 Tm
+(generationLevel:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 389.00 301.00 Tm
+( Int \(-1=G-Parent, 0=Parent, 1=Self\)) Tj
+ET
+Q
+0.980 0.970 1.000 rg
+0.620 0.540 0.820 RG
+0.80 w
+50.00 80.00 240.00 210.00 re
+B
+0.430 0.330 0.670 rg
+50.00 268.00 240.00 22.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 58.00 275.00 Tm
+(EventModel \(Birthdays & Anniversaries\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 252.00 Tm
+(id:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 71.60 252.00 Tm
+( String \(UUID\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 233.00 Tm
+(memberId:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 100.40 233.00 Tm
+( String) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 214.00 Tm
+(eventType:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 105.20 214.00 Tm
+( Enum [Birthday, Anniversary, Other]) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 195.00 Tm
+(title:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 86.00 195.00 Tm
+( String \('Amma's Birthday'\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 176.00 Tm
+(eventDate:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 105.20 176.00 Tm
+( DateTime) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 157.00 Tm
+(isRecurringAnnually:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 153.20 157.00 Tm
+( Boolean = True) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 138.00 Tm
+(notificationSentThisYear:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 177.20 138.00 Tm
+( Boolean = False) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 58.00 119.00 Tm
+(customGreetingNote:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 148.40 119.00 Tm
+( String?) Tj
+ET
+Q
+0.980 0.970 1.000 rg
+0.620 0.540 0.820 RG
+0.80 w
+305.00 80.00 240.00 210.00 re
+B
+0.430 0.330 0.670 rg
+305.00 268.00 240.00 22.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 313.00 275.00 Tm
+(PhotoVaultModel) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 252.00 Tm
+(id:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 326.60 252.00 Tm
+( String \(UUID\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 233.00 Tm
+(uploaderMemberId:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 393.80 233.00 Tm
+( String) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 214.00 Tm
+(taggedMemberIds:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 389.00 214.00 Tm
+( List<String>) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 195.00 Tm
+(albumCategory:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 379.40 195.00 Tm
+( String \('Family Trip 2026'\)) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 176.00 Tm
+(thumbnailUrl:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 374.60 176.00 Tm
+( String) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 157.00 Tm
+(fullSizeUrl:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 369.80 157.00 Tm
+( String) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 138.00 Tm
+(isLatestProfilePhoto:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 413.00 138.00 Tm
+( Boolean = False) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 313.00 119.00 Tm
+(uploadedAt:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.50 Tf
+1 0 0 1 365.00 119.00 Tm
+( DateTime) Tj
+ET
+Q
+
+endstream
+endobj
+15 0 obj
+<< /Type /Page
+   /Parent 2 0 R
+   /MediaBox [0 0 595.28 841.89]
+   /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>
+   /Contents 16 0 R
+>>
+endobj
+16 0 obj
+<< /Length 6044 >>
+stream
+0.980 0.980 0.990 rg
+0.00 0.00 595.28 841.89 re
+f
+0.430 0.330 0.670 rg
+0.00 810.00 595.28 32.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 10.00 Tf
+1 0 0 1 36.00 822.00 Tm
+(FAMILY CREW - MOBILE APP PROJECT PLAN) Tj
+ET
+Q
+q
+0.850 0.800 0.950 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 480.00 822.00 Tm
+(CONFIDENTIAL) Tj
+ET
+Q
+0.850 0.850 0.880 RG
+0.70 w
+36.00 35.00 m
+559.28 35.00 l
+S
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 36.00 22.00 Tm
+(Family Crew | Flutter Cross-Platform Architecture & UI Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 500.00 22.00 Tm
+(Page 5 of 6) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 520.00 523.28 275.00 re
+B
+0.930 0.900 0.980 rg
+36.00 767.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 776.00 Tm
+(6. Birthday Notification & WhatsApp Automation Pipeline) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 776.00 Tm
+(Extra Feature Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.50 Tf
+1 0 0 1 52.00 750.00 Tm
+(Scheduled Daily Engine \(Morning Cron\):) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 734.00 Tm
+(? A lightweight cloud scheduled trigger \(Firebase Cloud Functions / Cloudflare Worker\) runs daily at 08:00 AM local time.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 720.00 Tm
+(? Queries Firestore for all members where month\(dob\) == current_month and day\(dob\) == current_day.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 706.00 Tm
+(? Fires Firebase Cloud Messaging \(FCM\) high-priority push notifications to all crew devices.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 692.00 Tm
+(? Device notification displays: '? Today is Amma's Birthday! Open Family Crew to send love.') Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.50 Tf
+1 0 0 1 52.00 670.00 Tm
+(WhatsApp Group Sharing Options:) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 654.00 Tm
+(? Approach A \(Native Deep Link - Recommended for Phase 1\):) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 640.00 Tm
+(  Tapping the WhatsApp button uses Flutter's 'url_launcher' & 'share_plus' packages.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 626.00 Tm
+(  Pre-fills greeting text: 'Wishing you a very Happy Birthday! ?? Much love from the Family Crew!') Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 612.00 Tm
+(  Attaches the member's latest photo directly to the WhatsApp chat/family group sheet.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 598.00 Tm
+(? Approach B \(Automated WhatsApp Cloud API Bot - Phase 2\):) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.50 Tf
+1 0 0 1 56.00 584.00 Tm
+(  A backend bot automatically posts the message and photo into the Family WhatsApp group via official API.) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 60.00 523.28 440.00 re
+B
+0.930 0.900 0.980 rg
+36.00 472.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 481.00 Tm
+(7. Step-by-Step Implementation Roadmap) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 481.00 Tm
+(Frontend First -> Backend Second) Tj
+ET
+Q
+0.930 0.900 0.980 rg
+48.00 441.00 499.00 18.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 54.00 446.00 Tm
+(PHASE 1: FRONTEND UI & LOGIC CONNECTION \(Current Stage\)) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 429.00 Tm
+(? Initialize Flutter workspace with clean feature-first architecture \(presentation, domain, data\).) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 416.00 Tm
+(? Build Splash Screen with local auth gate checking persistent onboarding state.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 403.00 Tm
+(? Build One-Time Sign Up page \(Full Name, Date of Birth picker, avatar chooser, register CTA\).) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 390.00 Tm
+(? Build Clean Home Dashboard with 2-column feature tiles \(No bottom nav bar per instruction\).) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 377.00 Tm
+(? Build My Family Screen with filter tabs \(All, Family, Relatives, Others\) and member cards.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 364.00 Tm
+(? Build Interactive Calendar Screen with milestone indicators and upcoming events list.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 351.00 Tm
+(? Build Special Days Screen with Birthday / Anniversary breakdown and WhatsApp share action.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 338.00 Tm
+(? Build Interactive Family Tree Screen with generational nodes, pan/zoom canvas, and add member modal.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 325.00 Tm
+(? Verify responsive layout across mobile screen dimensions and tablet displays.) Tj
+ET
+Q
+0.930 0.900 0.980 rg
+48.00 288.00 499.00 18.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 54.00 293.00 Tm
+(PHASE 2: LOCAL PERSISTENCE & MOCK STATE) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 276.00 Tm
+(? Store user profile and family tree node state locally using SharedPreferences & Hive.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 263.00 Tm
+(? Provide sample pre-populated family data \(Abdul Kareem, Asma, Rashid, Amina, Ibrahim\) for instant preview.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 250.00 Tm
+(? Allow adding, editing, and deleting family members in real-time.) Tj
+ET
+Q
+0.930 0.900 0.980 rg
+48.00 213.00 499.00 18.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.50 Tf
+1 0 0 1 54.00 218.00 Tm
+(PHASE 3: BACKEND & CLOUD STORAGE) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 201.00 Tm
+(? Connect Firebase Auth / Supabase for multi-device sync across family members.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 188.00 Tm
+(? Set up Cloudflare R2 / Firebase Storage for unlimited photo vault.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 56.00 175.00 Tm
+(? Configure Cloud Functions for automated morning birthday notifications.) Tj
+ET
+Q
+
+endstream
+endobj
+17 0 obj
+<< /Type /Page
+   /Parent 2 0 R
+   /MediaBox [0 0 595.28 841.89]
+   /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >>
+   /Contents 18 0 R
+>>
+endobj
+18 0 obj
+<< /Length 4882 >>
+stream
+0.980 0.980 0.990 rg
+0.00 0.00 595.28 841.89 re
+f
+0.430 0.330 0.670 rg
+0.00 810.00 595.28 32.00 re
+f
+q
+1.000 1.000 1.000 rg
+BT
+/F2 10.00 Tf
+1 0 0 1 36.00 822.00 Tm
+(FAMILY CREW - MOBILE APP PROJECT PLAN) Tj
+ET
+Q
+q
+0.850 0.800 0.950 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 480.00 822.00 Tm
+(CONFIDENTIAL) Tj
+ET
+Q
+0.850 0.850 0.880 RG
+0.70 w
+36.00 35.00 m
+559.28 35.00 l
+S
+q
+0.450 0.450 0.520 rg
+BT
+/F1 8.00 Tf
+1 0 0 1 36.00 22.00 Tm
+(Family Crew | Flutter Cross-Platform Architecture & UI Blueprint) Tj
+ET
+Q
+q
+0.430 0.330 0.670 rg
+BT
+/F2 8.00 Tf
+1 0 0 1 500.00 22.00 Tm
+(Page 6 of 6) Tj
+ET
+Q
+1.000 1.000 1.000 rg
+0.880 0.860 0.930 RG
+1.00 w
+36.00 60.00 523.28 735.00 re
+B
+0.930 0.900 0.980 rg
+36.00 767.00 523.28 28.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 11.00 Tf
+1 0 0 1 48.00 776.00 Tm
+(8. Ready-To-Use ChatGPT Prompts for Brainstorming & Feedback) Tj
+ET
+Q
+q
+0.450 0.450 0.520 rg
+BT
+/F3 9.00 Tf
+1 0 0 1 399.28 776.00 Tm
+(Copy & Paste into GPT) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 52.00 750.00 Tm
+(You can copy and paste any of the structured prompts below into ChatGPT to brainstorm further features,) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F1 9.00 Tf
+1 0 0 1 52.00 736.00 Tm
+(explore technical alternatives, refine family tree edge cases, or design additional monetization/privacy models.) Tj
+ET
+Q
+0.930 0.900 0.970 rg
+48.00 682.00 499.00 20.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 54.00 687.00 Tm
+(PROMPT 1: Brainstorming Family Tree Complexity & Edge Cases) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 668.00 Tm
+("I am building a Flutter mobile app called 'Family Crew'. It features an interactive family tree screen.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 655.00 Tm
+(How should I structure the graph layout algorithm and database relationships to handle real-world family) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 642.00 Tm
+(structures, such as: 1\) Divorced and remarried parents with half-siblings, 2\) Adopted children, 3\) Multiple) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 629.00 Tm
+(generations spanning 4+ tiers \(great-grandparents down to grandchildren\)? Please provide recommended Flutter) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 616.00 Tm
+(packages \(e.g. graphview\) and data structure examples in Dart.") Tj
+ET
+Q
+0.930 0.900 0.970 rg
+48.00 571.00 499.00 20.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 54.00 576.00 Tm
+(PROMPT 2: Unlimited Storage & Cost Optimization Deep-Dive) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 557.00 Tm
+("In my Family Crew app, my requirement is 'The storage should be like unlimited' for family photos.) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 544.00 Tm
+(Compare the pros, cons, and 3-year cost projections for a family of 15 members uploading ~3,000 photos/year) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 531.00 Tm
+(between: A\) Cloudflare R2 + WebP compression, B\) Google Drive API with user's personal Google Drive OAuth,) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 518.00 Tm
+(C\) Supabase Storage, and D\) Self-hosted MinIO / Nextcloud. Which provides the best balance of simplicity and cost?") Tj
+ET
+Q
+0.930 0.900 0.970 rg
+48.00 473.00 499.00 20.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 54.00 478.00 Tm
+(PROMPT 3: Automated WhatsApp Family Group Messaging) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 459.00 Tm
+("We want an extra feature where on a family member's birthday, the app automatically \(or with a single tap\)) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 446.00 Tm
+(sends a birthday wish and their latest photo to the family WhatsApp group. Explain the exact differences in) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 433.00 Tm
+(implementation, cost, and user friction between: 1\) WhatsApp URL intent \(whatsapp://send\) on the device,) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 420.00 Tm
+(2\) Meta WhatsApp Cloud Business API with a registered bot, and 3\) Twilio WhatsApp API. Which do you recommend?") Tj
+ET
+Q
+0.930 0.900 0.970 rg
+48.00 375.00 499.00 20.00 re
+f
+q
+0.430 0.330 0.670 rg
+BT
+/F2 9.00 Tf
+1 0 0 1 54.00 380.00 Tm
+(PROMPT 4: Gamification & Engagement Ideas for Family Members) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 361.00 Tm
+("What are 5 creative features I can add to Family Crew to keep older generations \(grandparents\) and younger) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 348.00 Tm
+(generations \(kids/teens\) engaged with the app weekly? Examples: 'Memory Lane on this day', 'Family Trivia Quiz',) Tj
+ET
+Q
+q
+0.130 0.120 0.200 rg
+BT
+/F4 7.80 Tf
+1 0 0 1 54.00 335.00 Tm
+(or 'Voice Note Story Archive' attached to old photos. How should these be integrated into the dashboard?") Tj
+ET
+Q
+
+endstream
+endobj
+xref
+0 19
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000155 00000 n 
+0000000225 00000 n 
+0000000300 00000 n 
+0000000378 00000 n 
+0000000446 00000 n 
+0000000620 00000 n 
+0000009493 00000 n 
+0000009668 00000 n 
+0000015918 00000 n 
+0000016094 00000 n 
+0000022535 00000 n 
+0000022711 00000 n 
+0000032784 00000 n 
+0000032960 00000 n 
+0000039057 00000 n 
+0000039233 00000 n 
+trailer
+<< /Size 19
+   /Root 1 0 R
+>>
+startxref
+44168
+%%EOF

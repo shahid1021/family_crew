@@ -1,0 +1,83 @@
+enum MemberCategory {
+  family,
+  relatives,
+  others,
+}
+
+class FamilyMember {
+  final String id;
+  final String fullName;
+  final String relationship;
+  final MemberCategory category;
+  final DateTime dateOfBirth;
+  final String phoneNumber;
+  final String avatarUrl;
+  final int generation; // -1: Grandparents, 0: Parents, 1: Siblings/Children
+  final String? spouseId;
+  final List<String> parentIds;
+  final List<String> photos;
+
+  FamilyMember({
+    required this.id,
+    required this.fullName,
+    required this.relationship,
+    this.category = MemberCategory.family,
+    required this.dateOfBirth,
+    this.phoneNumber = '+1234567890',
+    this.avatarUrl = '',
+    this.generation = 0,
+    this.spouseId,
+    this.parentIds = const [],
+    this.photos = const [],
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'fullName': fullName,
+        'relationship': relationship,
+        'category': category.name,
+        'dateOfBirth': dateOfBirth.toIso8601String(),
+        'phoneNumber': phoneNumber,
+        'avatarUrl': avatarUrl,
+        'generation': generation,
+        'spouseId': spouseId,
+        'parentIds': parentIds,
+        'photos': photos,
+      };
+
+  factory FamilyMember.fromJson(Map<String, dynamic> json) => FamilyMember(
+        id: json['id'] as String,
+        fullName: json['fullName'] as String,
+        relationship: json['relationship'] as String,
+        category: MemberCategory.values.firstWhere(
+          (value) => value.name == json['category'],
+          orElse: () => MemberCategory.family,
+        ),
+        dateOfBirth: DateTime.parse(json['dateOfBirth'] as String),
+        phoneNumber: json['phoneNumber'] as String? ?? '',
+        avatarUrl: json['avatarUrl'] as String? ?? '',
+        generation: json['generation'] as int? ?? 0,
+        spouseId: json['spouseId'] as String?,
+        parentIds: List<String>.from(json['parentIds'] as List? ?? const []),
+        photos: List<String>.from(json['photos'] as List? ?? const []),
+      );
+
+  int get age {
+    final now = DateTime.now();
+    int age = now.year - dateOfBirth.year;
+    if (now.month < dateOfBirth.month ||
+        (now.month == dateOfBirth.month && now.day < dateOfBirth.day)) {
+      age--;
+    }
+    return age;
+  }
+
+  int get daysUntilBirthday {
+    final now = DateTime.now();
+    DateTime nextBday = DateTime(now.year, dateOfBirth.month, dateOfBirth.day);
+    if (nextBday.isBefore(DateTime(now.year, now.month, now.day))) {
+      nextBday = DateTime(now.year + 1, dateOfBirth.month, dateOfBirth.day);
+    }
+    return nextBday.difference(DateTime(now.year, now.month, now.day)).inDays;
+  }
+}
