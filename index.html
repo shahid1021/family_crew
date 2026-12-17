@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f2">
+    <title>Family Crew — share the moments that matter</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Family Crew home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>family crew</span>
+      </a>
+      <span class="local-note"><span aria-hidden="true">●</span> Private family space</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A little more together</p>
+        <h1 id="page-title">Good memories.<br><span>Clear boundaries.</span></h1>
+        <p class="intro-copy">A calm place for your family’s photos and the details everyone has agreed to share.</p>
+        <div class="privacy-note">
+          <span aria-hidden="true">♡</span>
+          <p><strong>Sharing is always a choice.</strong> Keep a photo private or share it with your family. Member details only appear here when that person chooses to share them.</p>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Family space sections">
+        <button class="tab active" id="photos-tab" type="button" aria-selected="true" aria-controls="photos-panel">Shared photos <span id="photo-count">0</span></button>
+        <button class="tab" id="family-tab" type="button" aria-selected="false" aria-controls="family-panel">Family details <span id="member-count">0</span></button>
+      </nav>
+
+      <section class="panel" id="photos-panel" aria-labelledby="photos-tab">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The moments we keep</p>
+            <h2>Family photos</h2>
+          </div>
+          <button class="button button-primary" id="add-photo-button" type="button"><span aria-hidden="true">＋</span> Add a photo</button>
+        </div>
+        <div class="photo-grid" id="photo-grid" aria-live="polite"></div>
+        <div class="empty-state" id="photos-empty">
+          <span class="empty-icon" aria-hidden="true">▧</span>
+          <h3>Your family wall starts here</h3>
+          <p>Add a photo when you’re ready. You choose whether it’s for everyone or just for you.</p>
+          <button class="button button-outline" id="empty-add-photo" type="button">Add the first photo</button>
+        </div>
+      </section>
+
+      <section class="panel" id="family-panel" aria-labelledby="family-tab" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Shared by choice</p>
+            <h2>Family details</h2>
+          </div>
+          <button class="button button-primary" id="add-member-button" type="button"><span aria-hidden="true">＋</span> Add a person</button>
+        </div>
+        <p class="section-copy">Only add details that the person is comfortable sharing with the family.</p>
+        <div class="member-list" id="member-list" aria-live="polite"></div>
+        <div class="empty-state" id="family-empty">
+          <span class="empty-icon" aria-hidden="true">♡</span>
+          <h3>A space for the people you love</h3>
+          <p>Add a family member and decide together which details belong here.</p>
+          <button class="button button-outline" id="empty-add-member" type="button">Add a family member</button>
+        </div>
+      </section>
+
+      <dialog id="photo-dialog" aria-labelledby="photo-dialog-title">
+        <form id="photo-form">
+          <div class="dialog-heading">
+            <div><p class="eyebrow">Add to your space</p><h2 id="photo-dialog-title">Share a photo</h2></div>
+            <button class="icon-button" type="button" data-close="photo-dialog" aria-label="Close">×</button>
+          </div>
+          <label class="field-label" for="photo-file">Choose a photo</label>
+          <input id="photo-file" name="photo" type="file" accept="image/*" required>
+          <label class="field-label" for="photo-caption">Caption <span>(optional)</span></label>
+          <input id="photo-caption" name="caption" type="text" maxlength="80" placeholder="A moment worth remembering">
+          <label class="field-label" for="photo-visibility">Who can see it?</label>
+          <select id="photo-visibility" name="visibility">
+            <option value="family">Everyone in my family</option>
+            <option value="private">Only me — keep it private</option>
+          </select>
+          <p class="form-note">Your choice is saved on this device in this demo.</p>
+          <div class="dialog-actions">
+            <button class="button button-outline" type="button" data-close="photo-dialog">Cancel</button>
+            <button class="button button-primary" type="submit">Save photo</button>
+          </div>
+          <p class="form-error" id="photo-error" role="alert"></p>
+        </form>
+      </dialog>
+
+      <dialog id="member-dialog" aria-labelledby="member-dialog-title">
+        <form id="member-form">
+          <div class="dialog-heading">
+            <div><p class="eyebrow">Your family, your choice</p><h2 id="member-dialog-title">Add a person</h2></div>
+            <button class="icon-button" type="button" data-close="member-dialog" aria-label="Close">×</button>
+          </div>
+          <label class="field-label" for="member-name">Name</label>
+          <input id="member-name" name="name" type="text" maxlength="50" autocomplete="off" required placeholder="Their name">
+          <label class="field-label" for="member-relationship">Relationship <span>(optional)</span></label>
+          <input id="member-relationship" name="relationship" type="text" maxlength="40" placeholder="e.g. Aunt, cousin">
+          <label class="field-label" for="member-details">Details they’re happy to share <span>(optional)</span></label>
+          <textarea id="member-details" name="details" maxlength="240" rows="3" placeholder="A favorite recipe, birthday, or anything they choose"></textarea>
+          <label class="consent-option">
+            <input id="member-consent" name="consent" type="checkbox">
+            <span>They’ve agreed to share these details with the family.</span>
+          </label>
+          <p class="form-note">If this is unchecked, only their name and relationship are shown.</p>
+          <div class="dialog-actions">
+            <button class="button button-outline" type="button" data-close="member-dialog">Cancel</button>
+            <button class="button button-primary" type="submit">Save person</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <footer><span>Made for keeping family close.</span><button id="clear-data" type="button">Clear this device’s demo data</button></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
