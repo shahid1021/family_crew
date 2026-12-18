@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/family_member.dart';
+import '../../services/api_backend.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
 
@@ -37,6 +40,8 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   late int _generation;
   bool _generationEditedManually = false;
   bool _isSaving = false;
+  Uint8List? _pickedAvatarBytes;
+  String? _pickedAvatarFileName;
 
   bool get _isEditing => widget.existingMember != null;
 
@@ -109,6 +114,20 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
     }
   }
 
+  Future<void> _pickAvatar() async {
+    final file = await FilePicker.pickFile(
+      dialogTitle: 'Select avatar photo',
+      type: FileType.image,
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _pickedAvatarBytes = bytes;
+      _pickedAvatarFileName = file.name;
+    });
+  }
+
   Future<void> _pickDob() async {
     final picked = await showDatePicker(
       context: context,
@@ -129,37 +148,52 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
         ? _familyGroupController.text.trim()
         : 'My Family';
     final existing = widget.existingMember;
-    final member = existing != null
-        ? existing.copyWith(
-            fullName: _nameController.text.trim(),
-            relationship: _relationController.text.trim(),
-            category: _category,
-            familyGroup: familyGroup,
-            dateOfBirth: _dob,
-            phoneNumber: _phoneController.text.trim(),
-            instagramHandle: _instagramController.text.trim(),
-            generation: _generation,
-            googlePhotosAlbumUrl: _albumUrlController.text.trim(),
-          )
-        : FamilyMember(
-            id: const Uuid().v4(),
-            fullName: _nameController.text.trim(),
-            relationship: _relationController.text.trim(),
-            category: _category,
-            familyGroup: familyGroup,
-            dateOfBirth: _dob,
-            phoneNumber: _phoneController.text.trim(),
-            instagramHandle: _instagramController.text.trim(),
-            generation: _generation,
-            parentIds: widget.initialParentIds,
-            spouseId: widget.initialSpouseId,
-            googlePhotosAlbumUrl: _albumUrlController.text.trim(),
-            avatarUrl:
-                'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
-          );
+    final memberId = existing?.id ?? const Uuid().v4();
 
     try {
       final appState = AppState();
+      String avatarUrl = existing?.avatarUrl ?? '';
+      if (_pickedAvatarBytes != null && ApiBackend.instance.isAvailable) {
+        final uploaded = await appState.uploadPhotoAndSync(
+          memberId: memberId,
+          bytes: _pickedAvatarBytes!,
+          fileName: _pickedAvatarFileName ?? 'avatar.jpg',
+          caption: '${_nameController.text.trim()} Profile Photo',
+        );
+        if (uploaded != null && uploaded.url.isNotEmpty) {
+          avatarUrl = uploaded.url;
+        }
+      }
+
+      final member = existing != null
+          ? existing.copyWith(
+              fullName: _nameController.text.trim(),
+              relationship: _relationController.text.trim(),
+              category: _category,
+              familyGroup: familyGroup,
+              dateOfBirth: _dob,
+              phoneNumber: _phoneController.text.trim(),
+              instagramHandle: _instagramController.text.trim(),
+              avatarUrl: avatarUrl,
+              generation: _generation,
+              googlePhotosAlbumUrl: _albumUrlController.text.trim(),
+            )
+          : FamilyMember(
+              id: memberId,
+              fullName: _nameController.text.trim(),
+              relationship: _relationController.text.trim(),
+              category: _category,
+              familyGroup: familyGroup,
+              dateOfBirth: _dob,
+              phoneNumber: _phoneController.text.trim(),
+              instagramHandle: _instagramController.text.trim(),
+              avatarUrl: avatarUrl,
+              generation: _generation,
+              parentIds: widget.initialParentIds,
+              spouseId: widget.initialSpouseId,
+              googlePhotosAlbumUrl: _albumUrlController.text.trim(),
+            );
+
       if (_isEditing) {
         await appState.updateMemberAndSync(member);
       } else {
@@ -199,7 +233,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   Widget build(BuildContext context) {
     final existingGroups = {
       'My Family',
-      'Relatives',
+      'Family',
       ...AppState().familyGroups,
     }.toList();
 
@@ -218,12 +252,16 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      _isEditing ? 'Edit Family Member' : 'Add Family Member',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textDark,
+                    Expanded(
+                      child: Text(
+                        _isEditing ? 'Edit Family Member' : 'Add Family Member',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textDark,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -232,7 +270,73 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
+                // Avatar Photo Picker Preview
+                Center(
+                  child: Column(
+                    children: [
+                      InkWell(
+                        onTap: _isSaving ? null : _pickAvatar,
+                        borderRadius: BorderRadius.circular(44),
+                        child: Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 40,
+                              backgroundColor: AppTheme.softLavender,
+                              backgroundImage: _pickedAvatarBytes != null
+                                  ? MemoryImage(_pickedAvatarBytes!)
+                                  : ((widget.existingMember?.avatarUrl
+                                              .trim()
+                                              .isNotEmpty ??
+                                          false)
+                                      ? NetworkImage(
+                                          widget.existingMember!.avatarUrl,
+                                        ) as ImageProvider
+                                      : null),
+                              child: (_pickedAvatarBytes == null &&
+                                      (widget.existingMember?.avatarUrl
+                                              .trim()
+                                              .isEmpty ??
+                                          true))
+                                  ? const Icon(
+                                      Icons.person,
+                                      size: 40,
+                                      color: AppTheme.primaryPurple,
+                                    )
+                                  : null,
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: const BoxDecoration(
+                                  color: AppTheme.primaryPurple,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.camera_alt_rounded,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextButton(
+                        onPressed: _isSaving ? null : _pickAvatar,
+                        child: Text(
+                          _pickedAvatarBytes != null
+                              ? 'Change Avatar Photo'
+                              : 'Set Avatar Photo',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
@@ -330,6 +434,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<MemberCategory>(
                   initialValue: _category,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'Category',
                     border: OutlineInputBorder(
@@ -343,7 +448,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                     ),
                     DropdownMenuItem(
                       value: MemberCategory.relatives,
-                      child: Text('Relatives'),
+                      child: Text('Family'),
                     ),
                     DropdownMenuItem(
                       value: MemberCategory.others,
@@ -358,6 +463,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                 DropdownButtonFormField<int>(
                   key: ValueKey(_generation),
                   initialValue: _generation,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'Tree Generation Tier',
                     border: OutlineInputBorder(
