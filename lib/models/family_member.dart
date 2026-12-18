@@ -15,6 +15,7 @@ class FamilyMember {
   final int generation; // -1: Grandparents, 0: Parents, 1: Siblings/Children
   final String? spouseId;
   final List<String> parentIds;
+  final String googlePhotosAlbumUrl;
   final List<String> photos;
 
   FamilyMember({
@@ -28,8 +29,38 @@ class FamilyMember {
     this.generation = 0,
     this.spouseId,
     this.parentIds = const [],
+    this.googlePhotosAlbumUrl = '',
     this.photos = const [],
   });
+
+  FamilyMember copyWith({
+    String? fullName,
+    String? relationship,
+    MemberCategory? category,
+    DateTime? dateOfBirth,
+    String? phoneNumber,
+    String? avatarUrl,
+    int? generation,
+    String? spouseId,
+    List<String>? parentIds,
+    String? googlePhotosAlbumUrl,
+    List<String>? photos,
+  }) {
+    return FamilyMember(
+      id: id,
+      fullName: fullName ?? this.fullName,
+      relationship: relationship ?? this.relationship,
+      category: category ?? this.category,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      generation: generation ?? this.generation,
+      spouseId: spouseId ?? this.spouseId,
+      parentIds: parentIds ?? this.parentIds,
+      googlePhotosAlbumUrl: googlePhotosAlbumUrl ?? this.googlePhotosAlbumUrl,
+      photos: photos ?? this.photos,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -42,6 +73,7 @@ class FamilyMember {
         'generation': generation,
         'spouseId': spouseId,
         'parentIds': parentIds,
+        'googlePhotosAlbumUrl': googlePhotosAlbumUrl,
         'photos': photos,
       };
 
@@ -59,6 +91,7 @@ class FamilyMember {
         generation: json['generation'] as int? ?? 0,
         spouseId: json['spouseId'] as String?,
         parentIds: List<String>.from(json['parentIds'] as List? ?? const []),
+        googlePhotosAlbumUrl: json['googlePhotosAlbumUrl'] as String? ?? '',
         photos: List<String>.from(json['photos'] as List? ?? const []),
       );
 

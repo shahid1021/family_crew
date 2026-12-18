@@ -28,6 +28,7 @@ class FamilyMember(models.Model):
     generation = models.IntegerField(default=0)
     spouse_id = models.CharField(max_length=64, null=True, blank=True)
     parent_ids = models.JSONField(default=list, blank=True)
+    google_photos_album_url = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

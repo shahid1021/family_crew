@@ -8,6 +8,7 @@ import '../tree/family_tree_screen.dart';
 import '../contacts/contacts_screen.dart';
 import '../photos/photo_vault_screen.dart';
 import '../auth/onboarding_screen.dart';
+import '../../utils/photo_actions.dart';
 
 class HomeDashboardScreen extends StatefulWidget {
   const HomeDashboardScreen({super.key});
@@ -419,6 +420,26 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
               },
             ),
             const Spacer(),
+            ListTile(
+              leading: Icon(
+                appState.isAdmin
+                    ? Icons.admin_panel_settings_rounded
+                    : Icons.lock_outline_rounded,
+                color: appState.isAdmin ? Colors.green : AppTheme.primaryPurple,
+              ),
+              title: Text(
+                appState.isAdmin ? 'Admin Mode (Unlocked)' : 'Admin Mode',
+              ),
+              subtitle: Text(
+                appState.isAdmin
+                    ? 'Tap to change PIN or lock'
+                    : 'Unlock with PIN to upload/link photos',
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                showAdminPinDialog(context);
+              },
+            ),
             ListTile(
               leading: const Icon(Icons.refresh_rounded, color: Colors.orange),
               title: const Text('Test Sign Up Again'),

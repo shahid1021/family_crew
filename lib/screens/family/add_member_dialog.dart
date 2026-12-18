@@ -16,6 +16,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   final _nameController = TextEditingController();
   final _relationController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _albumUrlController = TextEditingController();
   DateTime _dob = DateTime(1995, 1, 1);
   MemberCategory _category = MemberCategory.family;
   int _generation = 1;
@@ -27,6 +28,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
     _nameController.dispose();
     _relationController.dispose();
     _phoneController.dispose();
+    _albumUrlController.dispose();
     super.dispose();
   }
 
@@ -91,6 +93,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
           ? _phoneController.text.trim()
           : '+1 555-0199',
       generation: _generation,
+      googlePhotosAlbumUrl: _albumUrlController.text.trim(),
       avatarUrl:
           'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
     );
@@ -172,6 +175,17 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     labelText: 'Phone Number (for WhatsApp/Calls)',
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _albumUrlController,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: 'Google Photos Album Link (optional)',
+                    hintText: 'https://photos.app.goo.gl/...',
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12)),
                   ),

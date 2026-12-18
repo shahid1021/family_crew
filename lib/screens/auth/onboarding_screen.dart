@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../services/api_backend.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../home/home_dashboard_screen.dart';
@@ -77,10 +78,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
     } on TimeoutException {
       if (!mounted) return;
+      final url = ApiBackend.instance.baseUrl;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Backend server is taking too long to respond. Check API_BASE_URL and server status.',
+            'Backend server ($url) took too long to respond. Check API_BASE_URL, Wi-Fi/firewall, or adb reverse.',
           ),
         ),
       );

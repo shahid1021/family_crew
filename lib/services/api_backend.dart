@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/event_item.dart';
 import '../models/family_member.dart';
+import '../models/photo_item.dart';
 import '../models/user_profile.dart';
 
 /// REST API client that connects the Flutter app to the Django + PostgreSQL backend.
@@ -178,6 +179,7 @@ class ApiBackend {
             'generation': member.generation,
             'spouse_id': member.spouseId,
             'parent_ids': member.parentIds,
+            'google_photos_album_url': member.googlePhotosAlbumUrl,
           }),
         )
         .timeout(const Duration(seconds: 15));
@@ -219,7 +221,22 @@ class ApiBackend {
     _ensureOk(response);
   }
 
-  Future<String> uploadPhoto({
+  Future<List<PhotoItem>> loadPhotos() async {
+    final ownerId = _profileId;
+    if (!_isAvailable || ownerId == null || ownerId.isEmpty) return [];
+
+    final response = await http
+        .get(_uri('/api/photos/', {'owner_id': ownerId}))
+        .timeout(const Duration(seconds: 10));
+    _ensureOk(response);
+
+    final rows = jsonDecode(response.body) as List<dynamic>;
+    return rows
+        .map((row) => PhotoItem.fromJson(row as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<PhotoItem> uploadPhoto({
     required String memberId,
     required Uint8List bytes,
     required String fileName,
@@ -239,7 +256,14 @@ class ApiBackend {
     _ensureOk(response);
 
     final row = jsonDecode(response.body) as Map<String, dynamic>;
-    return row['url'] as String? ?? '';
+    return PhotoItem.fromJson(row);
+  }
+
+  Future<void> deletePhoto(String photoId) async {
+    final response = await http
+        .delete(_uri('/api/photos/$photoId/'))
+        .timeout(const Duration(seconds: 10));
+    _ensureOk(response);
   }
 
   Uri _uri(String path, [Map<String, String>? query]) {
@@ -285,6 +309,7 @@ class ApiBackend {
         generation: row['generation'] as int? ?? 0,
         spouseId: row['spouse_id'] as String?,
         parentIds: List<String>.from(row['parent_ids'] as List? ?? const []),
+        googlePhotosAlbumUrl: row['google_photos_album_url'] as String? ?? '',
       );
 
   EventItem _eventFromRow(Map<String, dynamic> row) => EventItem(

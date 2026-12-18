@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS family_members (
     generation INTEGER NOT NULL DEFAULT 0,
     spouse_id VARCHAR(64),
     parent_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+    google_photos_album_url TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

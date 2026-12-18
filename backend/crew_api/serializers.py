@@ -25,6 +25,7 @@ class FamilyMemberSerializer(serializers.ModelSerializer):
             "generation",
             "spouse_id",
             "parent_ids",
+            "google_photos_album_url",
         ]
 
 

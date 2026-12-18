@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_profile.dart';
 import '../models/family_member.dart';
 import '../models/event_item.dart';
+import '../models/photo_item.dart';
 import 'api_backend.dart';
 
 class AppState extends ChangeNotifier {
@@ -12,17 +14,31 @@ class AppState extends ChangeNotifier {
     _initDefaultData();
   }
 
+  static const String _adminPinKey = 'family_crew_admin_pin';
+  static const String _isAdminKey = 'family_crew_is_admin';
+
   final ApiBackend _backend = ApiBackend.instance;
 
   UserProfile? _currentUser;
   UserProfile? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
 
+  bool _isAdmin = false;
+  bool get isAdmin => _isAdmin;
+  String _adminPin = '1234';
+  bool get isUsingDefaultPin => _adminPin == '1234';
+
   List<FamilyMember> _members = [];
   List<FamilyMember> get members => _members;
 
   List<EventItem> _events = [];
   List<EventItem> get events => _events;
+
+  List<PhotoItem> _photos = [];
+  List<PhotoItem> get photos => _photos;
+
+  List<PhotoItem> photosForMember(String memberId) =>
+      _photos.where((p) => p.memberId == memberId).toList();
 
   // Registered filter tab
   MemberCategory? _selectedCategory;
@@ -62,6 +78,7 @@ class AppState extends ChangeNotifier {
       if (isFirstSetup) {
         _members = await _backend.loadMembers();
         _events = await _backend.loadEvents();
+        _photos = await _backend.loadPhotos();
       }
     } else {
       registerUser(fullName: fullName, dateOfBirth: dateOfBirth);
@@ -73,17 +90,50 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadFromBackend() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      _adminPin = prefs.getString(_adminPinKey) ?? '1234';
+      _isAdmin = prefs.getBool(_isAdminKey) ?? false;
+
       final profile = await _backend.loadUserProfile();
-      if (profile == null) return;
+      if (profile == null) {
+        notifyListeners();
+        return;
+      }
       _currentUser = profile;
       if (_backend.isAvailable) {
         _members = await _backend.loadMembers();
         _events = await _backend.loadEvents();
+        _photos = await _backend.loadPhotos();
       }
       notifyListeners();
     } catch (error) {
       debugPrint('Failed to load state from backend: $error');
     }
+  }
+
+  Future<bool> unlockAdmin(String pin) async {
+    if (pin.trim() != _adminPin) return false;
+    _isAdmin = true;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_isAdminKey, true);
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> lockAdmin() async {
+    _isAdmin = false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_isAdminKey, false);
+    notifyListeners();
+  }
+
+  Future<void> updateAdminPin(String newPin) async {
+    final clean = newPin.trim();
+    if (clean.length < 4) return;
+    _adminPin = clean;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_adminPinKey, clean);
+    notifyListeners();
   }
 
   void resetUserForTesting() {
@@ -116,6 +166,56 @@ class AppState extends ChangeNotifier {
             event.memberId == member.id && event.type == EventType.birthday,
       );
       await _backend.saveEvent(birthdayEvent);
+    }
+  }
+
+  Future<void> updateMemberAndSync(FamilyMember updated) async {
+    final idx = _members.indexWhere((m) => m.id == updated.id);
+    if (idx != -1) {
+      _members[idx] = updated;
+      notifyListeners();
+    }
+    if (_backend.isAvailable) {
+      await _backend.saveMember(updated);
+    }
+  }
+
+  Future<PhotoItem?> uploadPhotoAndSync({
+    required String memberId,
+    required Uint8List bytes,
+    required String fileName,
+    String caption = '',
+  }) async {
+    if (_backend.isAvailable) {
+      final uploaded = await _backend.uploadPhoto(
+        memberId: memberId,
+        bytes: bytes,
+        fileName: fileName,
+        caption: caption,
+      );
+      _photos.insert(0, uploaded);
+      notifyListeners();
+      return uploaded;
+    }
+
+    // Offline local demo fallback
+    final demoPhoto = PhotoItem(
+      id: 'local_${DateTime.now().millisecondsSinceEpoch}',
+      memberId: memberId,
+      url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=600',
+      caption: caption.isEmpty ? fileName : caption,
+      createdAt: DateTime.now(),
+    );
+    _photos.insert(0, demoPhoto);
+    notifyListeners();
+    return demoPhoto;
+  }
+
+  Future<void> deletePhotoAndSync(String photoId) async {
+    _photos.removeWhere((p) => p.id == photoId);
+    notifyListeners();
+    if (_backend.isAvailable && !photoId.startsWith('local_')) {
+      await _backend.deletePhoto(photoId);
     }
   }
 

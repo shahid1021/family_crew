@@ -1,4 +1,9 @@
+import io
+from pathlib import Path
+
+from django.core.files.base import ContentFile
 from django.shortcuts import get_object_or_404
+from PIL import Image, ImageOps
 from rest_framework import status
 from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -124,13 +129,41 @@ def photos_view(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+    compressed_file = _compress_to_webp(image_file)
     photo = PhotoItem.objects.create(
         owner=owner,
         member_id=member_id,
-        image=image_file,
+        image=compressed_file,
         caption=request.data.get("caption", ""),
     )
     return Response(
         PhotoItemSerializer(photo, context={"request": request}).data,
         status=status.HTTP_201_CREATED,
     )
+
+
+@api_view(["DELETE"])
+def delete_photo_view(request, photo_id):
+    photo = get_object_or_404(PhotoItem, id=photo_id)
+    if photo.image:
+        photo.image.delete(save=False)
+    photo.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _compress_to_webp(uploaded_file):
+    """Resizes oversized photos and compresses to WebP to keep storage minimal."""
+    try:
+        uploaded_file.seek(0)
+        with Image.open(uploaded_file) as img:
+            img = ImageOps.exif_transpose(img)
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGB")
+            img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, format="WEBP", quality=82, method=4)
+            stem = Path(uploaded_file.name).stem or "photo"
+            return ContentFile(buf.getvalue(), name=f"{stem}.webp")
+    except Exception:
+        uploaded_file.seek(0)
+        return uploaded_file

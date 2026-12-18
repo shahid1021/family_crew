@@ -8,4 +8,5 @@ urlpatterns = [
     path("members/", views.members_view),
     path("events/", views.events_view),
     path("photos/", views.photos_view),
+    path("photos/<uuid:photo_id>/", views.delete_photo_view),
 ]
