@@ -75,6 +75,18 @@ def members_view(request):
     return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+@api_view(["DELETE"])
+def delete_member_view(request, member_id):
+    member = get_object_or_404(FamilyMember, id=member_id)
+    EventItem.objects.filter(member_id=member_id).delete()
+    for photo in PhotoItem.objects.filter(member_id=member_id):
+        if photo.image:
+            photo.image.delete(save=False)
+        photo.delete()
+    member.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 @api_view(["GET", "POST"])
 def events_view(request):
     if request.method == "GET":

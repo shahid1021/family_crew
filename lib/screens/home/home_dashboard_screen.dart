@@ -8,6 +8,8 @@ import '../tree/family_tree_screen.dart';
 import '../contacts/contacts_screen.dart';
 import '../photos/photo_vault_screen.dart';
 import '../auth/onboarding_screen.dart';
+import '../../models/family_member.dart';
+import '../../utils/communication_actions.dart';
 import '../../utils/photo_actions.dart';
 
 class HomeDashboardScreen extends StatefulWidget {
@@ -103,6 +105,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                   color: AppTheme.textGray,
                 ),
               ),
+              if (appState.todaysBirthdays.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _buildBirthdayBanner(context, appState.todaysBirthdays),
+              ],
               const SizedBox(height: 28),
 
               // 2x3 Feature Action Grid
@@ -215,6 +221,78 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
       ),
         );
       },
+    );
+  }
+
+  Widget _buildBirthdayBanner(
+    BuildContext context,
+    List<FamilyMember> birthdays,
+  ) {
+    final first = birthdays.first;
+    final othersCount = birthdays.length - 1;
+    final title = othersCount > 0
+        ? "Today is ${first.fullName}'s Birthday (+$othersCount more)!"
+        : "Today is ${first.fullName}'s Birthday!";
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFEDE8F9), Color(0xFFE7FCE8)],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: AppTheme.primaryPurple.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: const BoxDecoration(
+              color: AppTheme.primaryPurple,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.cake_rounded, color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Send a birthday wish & photo to the family group',
+                  style: TextStyle(fontSize: 11, color: AppTheme.textGray),
+                ),
+              ],
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.accentGreen,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () => showWhatsAppBirthdayDialog(
+              context,
+              displayName: first.fullName,
+              member: first,
+            ),
+            child: const Text('Wish', style: TextStyle(fontSize: 12)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -435,9 +513,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     ? 'Tap to change PIN or lock'
                     : 'Unlock with PIN to upload/link photos',
               ),
-              onTap: () {
-                Navigator.pop(context);
-                showAdminPinDialog(context);
+              onTap: () async {
+                _scaffoldKey.currentState?.closeDrawer();
+                await Future<void>.delayed(const Duration(milliseconds: 220));
+                if (!mounted) return;
+                await showAdminPinDialog(this.context);
               },
             ),
             ListTile(

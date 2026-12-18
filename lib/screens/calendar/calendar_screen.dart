@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../models/event_item.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/photo_actions.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -127,8 +128,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     type: type,
                   ),
                 );
-                Navigator.pop(ctx);
-                setState(() {});
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) setState(() {});
               },
               child: const Text('Save Event'),
             ),
@@ -141,9 +142,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final appState = AppState();
-    final events = appState.events;
 
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final events = appState.events;
+        final isAdmin = appState.isAdmin;
+
+        return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
         title: const Text('Calendar'),
@@ -242,19 +248,29 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     color: AppTheme.textDark,
                   ),
                 ),
-                InkWell(
-                  onTap: _showAddEventDialog,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.primaryPurple,
-                      shape: BoxShape.circle,
+                if (isAdmin)
+                  InkWell(
+                    onTap: _showAddEventDialog,
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primaryPurple,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.add, color: Colors.white, size: 20),
                     ),
-                    child: const Icon(Icons.add, color: Colors.white, size: 20),
+                  )
+                else
+                  IconButton(
+                    icon: const Icon(
+                      Icons.lock_outline_rounded,
+                      color: AppTheme.textGray,
+                    ),
+                    tooltip: 'Unlock Admin Mode to add events',
+                    onPressed: () => showAdminPinDialog(context),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -274,6 +290,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ],
         ),
       ),
+        );
+      },
     );
   }
 

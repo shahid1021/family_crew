@@ -173,11 +173,51 @@ class AppState extends ChangeNotifier {
     final idx = _members.indexWhere((m) => m.id == updated.id);
     if (idx != -1) {
       _members[idx] = updated;
+      // Keep matching birthday event title/date in sync when edited.
+      final evtIdx = _events.indexWhere(
+        (e) => e.memberId == updated.id && e.type == EventType.birthday,
+      );
+      if (evtIdx != -1) {
+        _events[evtIdx] = EventItem(
+          id: _events[evtIdx].id,
+          title: "${updated.fullName.split(' ').first}'s Birthday",
+          subtitle: "${updated.dateOfBirth.day}/${updated.dateOfBirth.month}",
+          date: updated.dateOfBirth,
+          type: EventType.birthday,
+          memberId: updated.id,
+        );
+      }
       notifyListeners();
     }
     if (_backend.isAvailable) {
       await _backend.saveMember(updated);
+      final evtIdx = _events.indexWhere(
+        (e) => e.memberId == updated.id && e.type == EventType.birthday,
+      );
+      if (evtIdx != -1) {
+        await _backend.saveEvent(_events[evtIdx]);
+      }
     }
+  }
+
+  Future<void> deleteMemberAndSync(String memberId) async {
+    _members.removeWhere((m) => m.id == memberId);
+    _events.removeWhere((e) => e.memberId == memberId);
+    _photos.removeWhere((p) => p.memberId == memberId);
+    notifyListeners();
+    if (_backend.isAvailable) {
+      await _backend.deleteMember(memberId);
+    }
+  }
+
+  List<FamilyMember> get todaysBirthdays {
+    final now = DateTime.now();
+    return _members
+        .where(
+          (m) =>
+              m.dateOfBirth.month == now.month && m.dateOfBirth.day == now.day,
+        )
+        .toList();
   }
 
   Future<PhotoItem?> uploadPhotoAndSync({

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/family_member.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/photo_actions.dart';
 import '../family/add_member_dialog.dart';
 import '../family/member_detail_screen.dart';
 
@@ -56,12 +57,20 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.person_add_alt_1_outlined,
-                    color: AppTheme.primaryPurple),
-                tooltip: 'Add Family Member',
-                onPressed: _openAddMemberDialog,
-              ),
+              if (appState.isAdmin)
+                IconButton(
+                  icon: const Icon(Icons.person_add_alt_1_outlined,
+                      color: AppTheme.primaryPurple),
+                  tooltip: 'Add Family Member',
+                  onPressed: _openAddMemberDialog,
+                )
+              else
+                IconButton(
+                  icon: const Icon(Icons.lock_outline_rounded,
+                      color: AppTheme.textGray),
+                  tooltip: 'Unlock Admin Mode to add members',
+                  onPressed: () => showAdminPinDialog(context),
+                ),
               IconButton(
                 icon: const Icon(Icons.fullscreen_rounded,
                     color: AppTheme.textDark),
@@ -71,14 +80,14 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
             ],
           ),
           body: members.isEmpty
-              ? _buildEmptyState()
+              ? _buildEmptyState(appState.isAdmin)
               : _buildInteractiveTree(members, currentUserName),
         );
       },
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(bool isAdmin) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32.0),
@@ -122,16 +131,20 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Add your parents, siblings, or relatives to see your interactive family tree.',
+              Text(
+                isAdmin
+                    ? 'Add your parents, siblings, or relatives to see your interactive family tree.'
+                    : 'Unlock Admin Mode to add family members to the tree.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: AppTheme.textGray),
+                style: const TextStyle(fontSize: 13, color: AppTheme.textGray),
               ),
               const SizedBox(height: 22),
               ElevatedButton.icon(
-                onPressed: _openAddMemberDialog,
-                icon: const Icon(Icons.add),
-                label: const Text('Add First Member'),
+                onPressed: isAdmin
+                    ? _openAddMemberDialog
+                    : () => showAdminPinDialog(context),
+                icon: Icon(isAdmin ? Icons.add : Icons.lock_open_rounded),
+                label: Text(isAdmin ? 'Add First Member' : 'Unlock Admin Mode'),
               ),
             ],
           ),

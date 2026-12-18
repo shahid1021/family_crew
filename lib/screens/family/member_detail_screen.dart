@@ -4,7 +4,9 @@ import '../../models/family_member.dart';
 import '../../models/photo_item.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/communication_actions.dart';
 import '../../utils/photo_actions.dart';
+import 'add_member_dialog.dart';
 
 class MemberDetailScreen extends StatefulWidget {
   final FamilyMember member;
@@ -15,85 +17,34 @@ class MemberDetailScreen extends StatefulWidget {
 }
 
 class _MemberDetailScreenState extends State<MemberDetailScreen> {
-  void _triggerWhatsAppGreeting(FamilyMember member) {
-    final name = member.fullName;
-    showDialog(
+  Future<void> _confirmDeleteMember(FamilyMember member) async {
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.chat_bubble_outline_rounded, color: AppTheme.accentGreen),
-            SizedBox(width: 8),
-            Text('WhatsApp Dispatch'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Pre-composed Family Group Greeting:',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE7FCE8),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppTheme.accentGreen.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Text(
-                'Wishing a very Happy Birthday to our beloved $name! May your year be filled with blessings, laughter, and happiness!\n\n— Sent from Family Crew App',
-                style: const TextStyle(fontSize: 13, color: Color(0xFF1B5E20)),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Icon(
-                  Icons.photo_outlined,
-                  size: 16,
-                  color: AppTheme.textGray,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Latest Photo Attached (${member.fullName})',
-                  style: const TextStyle(fontSize: 12, color: AppTheme.textGray),
-                ),
-              ],
-            ),
-          ],
+        title: const Text('Remove Family Member?'),
+        content: Text(
+          'Remove ${member.fullName} and their events/photos from Family Crew?',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
           ),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.accentGreen,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: AppTheme.accentGreen,
-                  content: Text(
-                    'Dispatched to Family WhatsApp Group for $name!',
-                  ),
-                ),
-              );
-            },
-            icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Send to Group'),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
           ),
         ],
       ),
+    );
+    if (confirmed != true || !mounted) return;
+    await AppState().deleteMemberAndSync(member.id);
+    if (!mounted) return;
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${member.fullName} removed.')),
     );
   }
 
@@ -136,6 +87,27 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
+              if (isAdmin) ...[
+                IconButton(
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    color: AppTheme.primaryPurple,
+                  ),
+                  tooltip: 'Edit Member Details',
+                  onPressed: () => showDialog(
+                    context: context,
+                    builder: (_) => AddMemberDialog(existingMember: member),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.redAccent,
+                  ),
+                  tooltip: 'Delete Member',
+                  onPressed: () => _confirmDeleteMember(member),
+                ),
+              ],
               IconButton(
                 icon: Icon(
                   isAdmin
@@ -241,7 +213,11 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                         children: [
                           Expanded(
                             child: ElevatedButton.icon(
-                              onPressed: () => _triggerWhatsAppGreeting(member),
+                              onPressed: () => showWhatsAppBirthdayDialog(
+                                context,
+                                displayName: member.fullName,
+                                member: member,
+                              ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppTheme.accentGreen,
                                 padding:
@@ -260,14 +236,11 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content:
-                                        Text('Calling ${member.phoneNumber}...'),
-                                  ),
-                                );
-                              },
+                              onPressed: () => callPhoneNumber(
+                                context,
+                                name: member.fullName,
+                                phoneNumber: member.phoneNumber,
+                              ),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.primaryPurple,
                                 side: const BorderSide(

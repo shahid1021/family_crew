@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/family_member.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/communication_actions.dart';
+import '../../utils/photo_actions.dart';
 import 'member_detail_screen.dart';
 import 'add_member_dialog.dart';
 
@@ -23,6 +25,7 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
       listenable: appState,
       builder: (context, _) {
         final allMembers = appState.members;
+        final isAdmin = appState.isAdmin;
         final displayedMembers = _selectedCategory == null
             ? allMembers
             : allMembers
@@ -38,27 +41,37 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
               onPressed: () => Navigator.pop(context),
             ),
             actions: [
-              Padding(
-                padding: const EdgeInsets.only(right: 16.0),
-                child: InkWell(
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (_) => const AddMemberDialog(),
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: const BoxDecoration(
-                      color: AppTheme.primaryPurple,
-                      shape: BoxShape.circle,
+              if (isAdmin)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16.0),
+                  child: InkWell(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (_) => const AddMemberDialog(),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primaryPurple,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.add, color: Colors.white, size: 22),
                     ),
-                    child: const Icon(Icons.add, color: Colors.white, size: 22),
                   ),
+                )
+              else
+                IconButton(
+                  icon: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: AppTheme.textGray,
+                  ),
+                  tooltip: 'Unlock Admin Mode to add members',
+                  onPressed: () => showAdminPinDialog(context),
                 ),
-              ),
             ],
           ),
           body: Column(
@@ -176,9 +189,12 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
             CircleAvatar(
               radius: 26,
               backgroundColor: AppTheme.softLavender,
-              backgroundImage: NetworkImage(member.avatarUrl),
-              onBackgroundImageError: (_, __) {},
-              child: member.avatarUrl.isEmpty
+              backgroundImage: member.avatarUrl.trim().isNotEmpty
+                  ? NetworkImage(member.avatarUrl)
+                  : null,
+              onBackgroundImageError:
+                  member.avatarUrl.trim().isNotEmpty ? (_, __) {} : null,
+              child: member.avatarUrl.trim().isEmpty
                   ? const Icon(Icons.person, color: AppTheme.primaryPurple)
                   : null,
             ),
@@ -213,13 +229,11 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
             IconButton(
               icon: const Icon(Icons.phone_outlined,
                   color: AppTheme.primaryPurple, size: 22),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Dialing ${member.phoneNumber}... 📞'),
-                  ),
-                );
-              },
+              onPressed: () => callPhoneNumber(
+                context,
+                name: member.fullName,
+                phoneNumber: member.phoneNumber,
+              ),
             ),
 
             // Chevron

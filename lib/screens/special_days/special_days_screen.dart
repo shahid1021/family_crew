@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../models/event_item.dart';
+import '../../models/family_member.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/communication_actions.dart';
+import '../../utils/photo_actions.dart';
+import '../calendar/calendar_screen.dart';
 
 class SpecialDaysScreen extends StatefulWidget {
   const SpecialDaysScreen({super.key});
@@ -13,103 +17,71 @@ class SpecialDaysScreen extends StatefulWidget {
 class _SpecialDaysScreenState extends State<SpecialDaysScreen> {
   EventType? _expandedType;
 
-  void _dispatchWhatsAppGroupGreeting(String name) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: const [
-            Icon(Icons.chat_bubble_outline_rounded, color: AppTheme.accentGreen),
-            SizedBox(width: 8),
-            Text('WhatsApp Dispatch'),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Sending Birthday Greeting for $name to Family WhatsApp Group:',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE7FCE8),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.accentGreen.withOpacity(0.3)),
-              ),
-              child: Text(
-                '🎉 Happy Birthday $name! 🎂 Sending you endless love and happiness today from your Family Crew! ❤️\n\n[Latest Photo Attached]',
-                style: const TextStyle(fontSize: 13, color: Color(0xFF1B5E20)),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.accentGreen,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  backgroundColor: AppTheme.accentGreen,
-                  content: Text(
-                      'Birthday message & photo sent to WhatsApp group for $name! 🎉'),
-                ),
-              );
-            },
-            icon: const Icon(Icons.send_rounded, size: 18),
-            label: const Text('Send Now'),
-          ),
-        ],
-      ),
-    );
+  FamilyMember? _findMember(List<FamilyMember> members, String? id) {
+    if (id == null) return null;
+    for (final m in members) {
+      if (m.id == id) return m;
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = AppState();
-    final events = appState.events;
 
-    final birthdays =
-        events.where((e) => e.type == EventType.birthday).toList();
-    final anniversaries =
-        events.where((e) => e.type == EventType.anniversary).toList();
-    final others = events.where((e) => e.type == EventType.other).toList();
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final events = appState.events;
+        final isAdmin = appState.isAdmin;
 
-    return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('Special Days'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: const BoxDecoration(
-                color: AppTheme.primaryPurple,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.add, color: Colors.white, size: 22),
+        final birthdays =
+            events.where((e) => e.type == EventType.birthday).toList();
+        final anniversaries =
+            events.where((e) => e.type == EventType.anniversary).toList();
+        final others = events.where((e) => e.type == EventType.other).toList();
+
+        return Scaffold(
+          backgroundColor: AppTheme.background,
+          appBar: AppBar(
+            title: const Text('Special Days'),
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+              onPressed: () => Navigator.pop(context),
             ),
+            actions: [
+              if (isAdmin)
+                Padding(
+                  padding: const EdgeInsets.only(right: 16.0),
+                  child: InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primaryPurple,
+                        shape: BoxShape.circle,
+                      ),
+                      child:
+                          const Icon(Icons.add, color: Colors.white, size: 22),
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  icon: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: AppTheme.textGray,
+                  ),
+                  tooltip: 'Unlock Admin Mode to add special days',
+                  onPressed: () => showAdminPinDialog(context),
+                ),
+            ],
           ),
-        ],
-      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
         child: Column(
@@ -218,6 +190,8 @@ class _SpecialDaysScreenState extends State<SpecialDaysScreen> {
           ],
         ),
       ),
+        );
+      },
     );
   }
 
@@ -338,8 +312,11 @@ class _SpecialDaysScreenState extends State<SpecialDaysScreen> {
                         icon: const Icon(Icons.chat_bubble_outline_rounded,
                             color: AppTheme.accentGreen, size: 20),
                         tooltip: 'Send to Family WhatsApp Group',
-                        onPressed: () =>
-                            _dispatchWhatsAppGroupGreeting(item.title),
+                        onPressed: () => showWhatsAppBirthdayDialog(
+                          context,
+                          displayName: item.title,
+                          member: _findMember(AppState().members, item.memberId),
+                        ),
                       ),
                   ],
                 );

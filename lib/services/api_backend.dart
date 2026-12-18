@@ -186,6 +186,13 @@ class ApiBackend {
     _ensureOk(response);
   }
 
+  Future<void> deleteMember(String memberId) async {
+    final response = await http
+        .delete(_uri('/api/members/$memberId/'))
+        .timeout(const Duration(seconds: 10));
+    _ensureOk(response);
+  }
+
   Future<List<EventItem>> loadEvents() async {
     final ownerId = _profileId;
     if (!_isAvailable || ownerId == null || ownerId.isEmpty) return [];
