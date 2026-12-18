@@ -18,10 +18,10 @@ class FamilyTreeScreen extends StatefulWidget {
 class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
   static const double _nodeWidth = 108;
   static const double _nodeHeight = 114;
-  static const double _spouseGap = 28;
-  static const double _unitGap = 20;
+  static const double _spouseGap = 24;
+  static const double _unitGap = 24;
   static const double _tierGap = 76;
-  static const double _canvasPadding = 32;
+  static const double _canvasPadding = 28;
 
   final TransformationController _transController = TransformationController();
 
@@ -137,6 +137,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
               children: [
                 DropdownButtonFormField<int>(
                   initialValue: generation,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'Tree Tier',
                     border: OutlineInputBorder(
@@ -168,6 +169,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String?>(
                   initialValue: spouseId,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: 'Spouse / Partner Line',
                     border: OutlineInputBorder(
@@ -340,9 +342,81 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
           ),
           body: (members.isEmpty && !isAdmin)
               ? _buildMemberEmptyState()
-              : _buildInteractiveTree(members, currentUserName, isAdmin),
+              : Column(
+                  children: [
+                    if (isAdmin) _buildAdminToolbar(members),
+                    Expanded(
+                      child: _buildInteractiveTree(
+                        members,
+                        currentUserName,
+                        isAdmin,
+                      ),
+                    ),
+                  ],
+                ),
         );
       },
+    );
+  }
+
+  Widget _buildAdminToolbar(List<FamilyMember> members) {
+    final sorted = [...members]
+      ..sort((a, b) => a.generation.compareTo(b.generation));
+    final topTier = sorted.isNotEmpty ? sorted.first.generation : -1;
+    final topParents = sorted
+        .where((m) => m.generation == topTier)
+        .take(2)
+        .map((m) => m.id)
+        .toList();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(color: AppTheme.borderLight.withValues(alpha: 0.8)),
+        ),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () => _openAddMemberDialog(
+              initialGeneration: topTier + 1,
+              initialParentIds: topParents,
+            ),
+            icon: const Icon(Icons.add, size: 16),
+            label: const Text('Add Member', style: TextStyle(fontSize: 12)),
+          ),
+          if (members.length >= 2)
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.primaryPurple,
+                side: const BorderSide(color: AppTheme.primaryPurple),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: () => _openConnectLinesPicker(members),
+              icon: const Icon(Icons.link_rounded, size: 16),
+              label:
+                  const Text('Connect Lines', style: TextStyle(fontSize: 12)),
+            ),
+        ],
+      ),
     );
   }
 
@@ -411,143 +485,214 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
       generationMap.putIfAbsent(m.generation, () => []).add(m);
     }
 
-    // Ensure a top root tier (-1) exists when Admin is setting up the tree.
+    // Ensure a top root tier (-1) exists when Admin is setting up an empty tree.
     if (isAdmin && !generationMap.containsKey(-1) && members.isEmpty) {
       generationMap[-1] = [];
     }
 
     final sortedTiers = generationMap.keys.toList()..sort();
+    final tierIndexByGen = {
+      for (int i = 0; i < sortedTiers.length; i++) sortedTiers[i]: i,
+    };
     final topTier = sortedTiers.isNotEmpty ? sortedTiers.first : -1;
     final topMembers = generationMap[topTier] ?? [];
 
-    // Build rows of visual units (a unit is either a member, spouse pair, or Admin placeholder).
-    final tierLayouts = <_TierLayout>[];
-    double maxRowWidth = 0;
+    // 1. Build units (single member or married couple) per tier.
+    final allUnits = <_TreeUnit>[];
+    final unitByMemberId = <String, _TreeUnit>{};
+    final unitsByTier = <int, List<_TreeUnit>>{};
 
     for (final tier in sortedTiers) {
-      final tierMembers = generationMap[tier]!;
-      final units = _pairSpouses(tierMembers);
-
-      // Admin Setup: ensure the top row starts with 2 bubble slots.
-      int emptyTopSlots = 0;
-      if (isAdmin && tier == topTier && tierMembers.length < 2) {
-        emptyTopSlots = 2 - tierMembers.length;
-      }
-
-      double rowWidth = 0;
-      final itemCount = units.length + emptyTopSlots;
-      for (int i = 0; i < units.length; i++) {
-        rowWidth += units[i].length == 2
+      final pairs = _pairSpouses(generationMap[tier]!);
+      final tierUnits = <_TreeUnit>[];
+      for (final pair in pairs) {
+        final ownWidth = pair.length == 2
             ? (_nodeWidth * 2 + _spouseGap)
             : _nodeWidth;
-      }
-      rowWidth += emptyTopSlots * _nodeWidth;
-      if (itemCount > 1) {
-        rowWidth += (itemCount - 1) * _unitGap;
-      }
-
-      maxRowWidth = math.max(maxRowWidth, rowWidth);
-      tierLayouts.add(
-        _TierLayout(
+        final unit = _TreeUnit(
+          members: pair,
           tier: tier,
-          units: units,
-          emptyTopSlots: emptyTopSlots,
-          rowWidth: rowWidth,
-        ),
-      );
-    }
-
-    final adminControlsHeight = isAdmin ? 68.0 : 0.0;
-    final canvasWidth = math.max(maxRowWidth + _canvasPadding * 2, 340.0);
-    final canvasHeight = _canvasPadding * 2 +
-        tierLayouts.length * _nodeHeight +
-        math.max(0, tierLayouts.length - 1) * _tierGap +
-        adminControlsHeight;
-
-    // Calculate exact Rects for every rendered node.
-    final nodeRects = <String, Rect>{};
-    final positionedWidgets = <Widget>[];
-    double currentY = _canvasPadding;
-
-    for (int tIdx = 0; tIdx < tierLayouts.length; tIdx++) {
-      final layout = tierLayouts[tIdx];
-      double cursorX = (canvasWidth - layout.rowWidth) / 2;
-
-      for (final unit in layout.units) {
-        if (unit.length == 2) {
-          final leftRect = Rect.fromLTWH(
-            cursorX,
-            currentY,
-            _nodeWidth,
-            _nodeHeight,
-          );
-          nodeRects[unit[0].id] = leftRect;
-          positionedWidgets.add(
-            Positioned.fromRect(
-              rect: leftRect,
-              child: _buildMemberNode(
-                unit[0],
-                allMembers: members,
-                isAdmin: isAdmin,
-                isMe: _isCurrentUserNode(unit[0], currentUserName),
-              ),
-            ),
-          );
-
-          final rightX = cursorX + _nodeWidth + _spouseGap;
-          final rightRect = Rect.fromLTWH(
-            rightX,
-            currentY,
-            _nodeWidth,
-            _nodeHeight,
-          );
-          nodeRects[unit[1].id] = rightRect;
-          positionedWidgets.add(
-            Positioned.fromRect(
-              rect: rightRect,
-              child: _buildMemberNode(
-                unit[1],
-                allMembers: members,
-                isAdmin: isAdmin,
-                isMe: _isCurrentUserNode(unit[1], currentUserName),
-              ),
-            ),
-          );
-
-          cursorX += (_nodeWidth * 2 + _spouseGap) + _unitGap;
-        } else {
-          final rect = Rect.fromLTWH(
-            cursorX,
-            currentY,
-            _nodeWidth,
-            _nodeHeight,
-          );
-          nodeRects[unit[0].id] = rect;
-          positionedWidgets.add(
-            Positioned.fromRect(
-              rect: rect,
-              child: _buildMemberNode(
-                unit[0],
-                allMembers: members,
-                isAdmin: isAdmin,
-                isMe: _isCurrentUserNode(unit[0], currentUserName),
-              ),
-            ),
-          );
-          cursorX += _nodeWidth + _unitGap;
+          ownWidth: ownWidth,
+        );
+        tierUnits.add(unit);
+        allUnits.add(unit);
+        for (final m in pair) {
+          unitByMemberId[m.id] = unit;
         }
       }
+      unitsByTier[tier] = tierUnits;
+    }
 
-      // Render empty top-bubble slots for Admin setup.
-      for (int s = 0; s < layout.emptyTopSlots; s++) {
-        final slotRect = Rect.fromLTWH(
-          cursorX,
-          currentY,
+    // 2. Attach each unit to its parent unit (so children sit directly beneath their parents).
+    final rootUnits = <_TreeUnit>[];
+    final unlinkedLowerUnitsByTier = <int, List<_TreeUnit>>{};
+
+    for (final unit in allUnits) {
+      _TreeUnit? parentUnit;
+      for (final member in unit.members) {
+        for (final pid in member.parentIds) {
+          final candidate = unitByMemberId[pid];
+          if (candidate != null && candidate != unit && candidate.tier < unit.tier) {
+            parentUnit = candidate;
+            break;
+          }
+        }
+        if (parentUnit != null) break;
+      }
+
+      if (parentUnit != null) {
+        parentUnit.children.add(unit);
+      } else if (unit.tier == topTier) {
+        rootUnits.add(unit);
+      } else {
+        unlinkedLowerUnitsByTier.putIfAbsent(unit.tier, () => []).add(unit);
+      }
+    }
+
+    // 3. Compute subtree widths bottom-up.
+    double computeSubtreeWidth(_TreeUnit unit) {
+      if (unit.children.isEmpty) {
+        unit.subtreeWidth = unit.ownWidth;
+        return unit.subtreeWidth;
+      }
+      double childrenSum = 0;
+      for (int i = 0; i < unit.children.length; i++) {
+        childrenSum += computeSubtreeWidth(unit.children[i]);
+        if (i < unit.children.length - 1) childrenSum += _unitGap;
+      }
+      unit.subtreeWidth = math.max(unit.ownWidth, childrenSum);
+      return unit.subtreeWidth;
+    }
+
+    for (final root in rootUnits) {
+      computeSubtreeWidth(root);
+    }
+    for (final tierList in unlinkedLowerUnitsByTier.values) {
+      for (final orphan in tierList) {
+        computeSubtreeWidth(orphan);
+      }
+    }
+
+    // Handle empty top-bubble slots if Admin has < 2 top members.
+    final int emptyTopSlots =
+        (isAdmin && topMembers.length < 2) ? (2 - topMembers.length) : 0;
+
+    double totalRootWidth = 0;
+    for (int i = 0; i < rootUnits.length; i++) {
+      totalRootWidth += rootUnits[i].subtreeWidth;
+      if (i < rootUnits.length - 1) totalRootWidth += _unitGap;
+    }
+    if (emptyTopSlots > 0) {
+      if (rootUnits.isNotEmpty) totalRootWidth += _unitGap;
+      totalRootWidth += emptyTopSlots * _nodeWidth +
+          math.max(0, emptyTopSlots - 1) * _unitGap;
+    }
+
+    double maxOrphanRowWidth = 0;
+    for (final tierList in unlinkedLowerUnitsByTier.values) {
+      double w = 0;
+      for (int i = 0; i < tierList.length; i++) {
+        w += tierList[i].subtreeWidth;
+        if (i < tierList.length - 1) w += _unitGap;
+      }
+      maxOrphanRowWidth = math.max(maxOrphanRowWidth, w);
+    }
+
+    final double treeSpanWidth = math.max(totalRootWidth, maxOrphanRowWidth);
+    final double canvasWidth = math.max(treeSpanWidth + _canvasPadding * 2, 340);
+    final double canvasHeight = _canvasPadding * 2 +
+        sortedTiers.length * _nodeHeight +
+        math.max(0, sortedTiers.length - 1) * _tierGap;
+
+    // 4. Assign exact Rects top-down so every child group sits centered beneath its own parents.
+    final nodeRects = <String, Rect>{};
+    final positionedWidgets = <Widget>[];
+
+    void placeUnit(_TreeUnit unit, double startX) {
+      final tierIdx = tierIndexByGen[unit.tier] ?? 0;
+      final y = _canvasPadding + tierIdx * (_nodeHeight + _tierGap);
+      final ownX = startX + (unit.subtreeWidth - unit.ownWidth) / 2;
+
+      if (unit.members.length == 2) {
+        final leftRect = Rect.fromLTWH(ownX, y, _nodeWidth, _nodeHeight);
+        nodeRects[unit.members[0].id] = leftRect;
+        positionedWidgets.add(
+          Positioned.fromRect(
+            rect: leftRect,
+            child: _buildMemberNode(
+              unit.members[0],
+              allMembers: members,
+              isAdmin: isAdmin,
+              isMe: _isCurrentUserNode(unit.members[0], currentUserName),
+            ),
+          ),
+        );
+
+        final rightRect = Rect.fromLTWH(
+          ownX + _nodeWidth + _spouseGap,
+          y,
           _nodeWidth,
           _nodeHeight,
         );
-        final firstTopId =
-            topMembers.isNotEmpty ? topMembers.first.id : null;
+        nodeRects[unit.members[1].id] = rightRect;
+        positionedWidgets.add(
+          Positioned.fromRect(
+            rect: rightRect,
+            child: _buildMemberNode(
+              unit.members[1],
+              allMembers: members,
+              isAdmin: isAdmin,
+              isMe: _isCurrentUserNode(unit.members[1], currentUserName),
+            ),
+          ),
+        );
+      } else {
+        final rect = Rect.fromLTWH(ownX, y, _nodeWidth, _nodeHeight);
+        nodeRects[unit.members[0].id] = rect;
+        positionedWidgets.add(
+          Positioned.fromRect(
+            rect: rect,
+            child: _buildMemberNode(
+              unit.members[0],
+              allMembers: members,
+              isAdmin: isAdmin,
+              isMe: _isCurrentUserNode(unit.members[0], currentUserName),
+            ),
+          ),
+        );
+      }
+
+      if (unit.children.isNotEmpty) {
+        double childrenTotalW = 0;
+        for (int i = 0; i < unit.children.length; i++) {
+          childrenTotalW += unit.children[i].subtreeWidth;
+          if (i < unit.children.length - 1) childrenTotalW += _unitGap;
+        }
+        double childCursorX = startX + (unit.subtreeWidth - childrenTotalW) / 2;
+        for (final child in unit.children) {
+          placeUnit(child, childCursorX);
+          childCursorX += child.subtreeWidth + _unitGap;
+        }
+      }
+    }
+
+    double rootCursorX = (canvasWidth - totalRootWidth) / 2;
+    for (final root in rootUnits) {
+      placeUnit(root, rootCursorX);
+      rootCursorX += root.subtreeWidth + _unitGap;
+    }
+
+    // Place empty top bubble slots if Admin is setting up top 2 bubbles.
+    if (emptyTopSlots > 0) {
+      const topY = _canvasPadding;
+      final firstTopId = topMembers.isNotEmpty ? topMembers.first.id : null;
+      for (int s = 0; s < emptyTopSlots; s++) {
+        final slotRect = Rect.fromLTWH(
+          rootCursorX,
+          topY,
+          _nodeWidth,
+          _nodeHeight,
+        );
         positionedWidgets.add(
           Positioned.fromRect(
             rect: slotRect,
@@ -562,82 +707,30 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
             ),
           ),
         );
-        cursorX += _nodeWidth + _unitGap;
+        rootCursorX += _nodeWidth + _unitGap;
       }
+    }
 
-      // Under the top two bubbles, show Admin "+ Add Member" and "Connect Lines".
-      if (isAdmin && tIdx == 0) {
-        final barY = currentY + _nodeHeight + 14;
-        positionedWidgets.add(
-          Positioned(
-            left: 16,
-            right: 16,
-            top: barY,
-            child: Center(
-              child: Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      textStyle: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onPressed: () => _openAddMemberDialog(
-                      initialGeneration: topTier + 1,
-                      initialParentIds:
-                          topMembers.take(2).map((m) => m.id).toList(),
-                    ),
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add Member'),
-                  ),
-                  if (members.length >= 2)
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.primaryPurple,
-                        side: const BorderSide(color: AppTheme.primaryPurple),
-                        backgroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      onPressed: () => _openConnectLinesPicker(members),
-                      icon: const Icon(Icons.link_rounded, size: 16),
-                      label: const Text(
-                        'Connect Lines',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-        currentY += adminControlsHeight;
+    // Place any unlinked lower-tier members centered on their row (outside parent subtrees).
+    for (final entry in unlinkedLowerUnitsByTier.entries) {
+      final list = entry.value;
+      double rowW = 0;
+      for (int i = 0; i < list.length; i++) {
+        rowW += list[i].subtreeWidth;
+        if (i < list.length - 1) rowW += _unitGap;
       }
-
-      currentY += _nodeHeight + _tierGap;
+      double orphanX = (canvasWidth - rowW) / 2;
+      for (final orphan in list) {
+        placeUnit(orphan, orphanX);
+        orphanX += orphan.subtreeWidth + _unitGap;
+      }
     }
 
     return InteractiveViewer(
       transformationController: _transController,
       boundaryMargin: EdgeInsets.zero,
       minScale: 1.0,
-      maxScale: 3.0,
+      maxScale: 4.0,
       child: SizedBox.expand(
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -855,17 +948,17 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
   }
 }
 
-class _TierLayout {
+class _TreeUnit {
+  final List<FamilyMember> members;
   final int tier;
-  final List<List<FamilyMember>> units;
-  final int emptyTopSlots;
-  final double rowWidth;
+  final double ownWidth;
+  final List<_TreeUnit> children = [];
+  double subtreeWidth = 0;
 
-  const _TierLayout({
+  _TreeUnit({
+    required this.members,
     required this.tier,
-    required this.units,
-    required this.emptyTopSlots,
-    required this.rowWidth,
+    required this.ownWidth,
   });
 }
 
@@ -882,9 +975,9 @@ class _FamilyLinesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
+    final spousePaint = Paint()
       ..color = color
-      ..strokeWidth = 2.2
+      ..strokeWidth = 2.4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
@@ -908,20 +1001,39 @@ class _FamilyLinesPainter extends CustomPainter {
       canvas.drawLine(
         Offset(left.right, y),
         Offset(right.left, y),
-        paint,
+        spousePaint,
       );
     }
 
-    // 2. Draw parent -> child lines.
-    for (final child in members) {
-      final childRect = nodeRects[child.id];
-      if (childRect == null || child.parentIds.isEmpty) continue;
+    // 2. Group children by their exact parent set so each couple draws one clean branch tree.
+    final childrenByParentKey = <String, List<FamilyMember>>{};
+    final parentIdsByKey = <String, List<String>>{};
 
-      final parentRects = child.parentIds
-          .map((pid) => nodeRects[pid])
-          .whereType<Rect>()
-          .toList();
-      if (parentRects.isEmpty) continue;
+    for (final child in members) {
+      if (!nodeRects.containsKey(child.id) || child.parentIds.isEmpty) continue;
+      final validParents = child.parentIds
+          .where((pid) => nodeRects.containsKey(pid))
+          .toList()
+        ..sort();
+      if (validParents.isEmpty) continue;
+      final key = validParents.join('::');
+      childrenByParentKey.putIfAbsent(key, () => []).add(child);
+      parentIdsByKey[key] = validParents;
+    }
+
+    final laneColors = [
+      color,
+      AppTheme.primaryPurple.withValues(alpha: 0.75),
+      const Color(0xFF4DB6AC),
+      const Color(0xFF7986CB),
+    ];
+
+    int laneIdx = 0;
+    for (final entry in childrenByParentKey.entries) {
+      final key = entry.key;
+      final kids = entry.value;
+      final pIds = parentIdsByKey[key]!;
+      final parentRects = pIds.map((pid) => nodeRects[pid]!).toList();
 
       double startX;
       double startY;
@@ -935,16 +1047,41 @@ class _FamilyLinesPainter extends CustomPainter {
         startY = parentRects[0].bottom;
       }
 
-      final endX = childRect.center.dx;
-      final endY = childRect.top;
-      final branchY = endY - 22;
+      final kidRects = kids.map((k) => nodeRects[k.id]!).toList();
+      final minChildX = kidRects.map((r) => r.center.dx).reduce(math.min);
+      final maxChildX = kidRects.map((r) => r.center.dx).reduce(math.max);
+      final minChildTop = kidRects.map((r) => r.top).reduce(math.min);
 
-      final path = Path()
-        ..moveTo(startX, startY)
-        ..lineTo(startX, branchY)
-        ..lineTo(endX, branchY)
-        ..lineTo(endX, endY);
-      canvas.drawPath(path, paint);
+      // Give each parent group its own vertical lane offset so lines never merge.
+      final laneOffset = (laneIdx % 3) * 8.0;
+      final branchY = minChildTop - 18 - laneOffset;
+
+      final branchPaint = Paint()
+        ..color = laneColors[laneIdx % laneColors.length]
+        ..strokeWidth = 2.2
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+
+      // Vertical trunk from parents to branch bar.
+      canvas.drawLine(Offset(startX, startY), Offset(startX, branchY), branchPaint);
+
+      // Horizontal bar across this couple's own children (and parent trunk X if outside).
+      final barLeft = math.min(startX, minChildX);
+      final barRight = math.max(startX, maxChildX);
+      if ((barRight - barLeft).abs() > 0.5) {
+        canvas.drawLine(Offset(barLeft, branchY), Offset(barRight, branchY), branchPaint);
+      }
+
+      // Vertical drop to each child.
+      for (final kr in kidRects) {
+        canvas.drawLine(
+          Offset(kr.center.dx, branchY),
+          Offset(kr.center.dx, kr.top),
+          branchPaint,
+        );
+      }
+
+      laneIdx++;
     }
   }
 
