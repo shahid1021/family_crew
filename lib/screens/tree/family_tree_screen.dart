@@ -113,7 +113,9 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     List<FamilyMember> allMembers,
   ) async {
     final others = allMembers.where((m) => m.id != member.id).toList();
+    final byId = {for (final m in allMembers) m.id: m};
     int generation = member.generation;
+    bool tierManuallyEdited = false;
     String? spouseId = others.any((m) => m.id == member.spouseId)
         ? member.spouseId
         : null;
@@ -136,6 +138,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DropdownButtonFormField<int>(
+                  key: ValueKey(generation),
                   initialValue: generation,
                   isExpanded: true,
                   decoration: InputDecoration(
@@ -147,23 +150,28 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                   items: const [
                     DropdownMenuItem(
                       value: -1,
-                      child: Text('Top Tier (Root Couple)'),
+                      child: Text('Tier 1 (Top / Grandparents)'),
                     ),
                     DropdownMenuItem(
                       value: 0,
-                      child: Text('Parents Tier'),
+                      child: Text('Tier 2 (Parents)'),
                     ),
                     DropdownMenuItem(
                       value: 1,
-                      child: Text('My Generation'),
+                      child: Text('Tier 3 (Children)'),
                     ),
                     DropdownMenuItem(
                       value: 2,
-                      child: Text('Children Tier'),
+                      child: Text('Tier 4 (Grandchildren)'),
                     ),
                   ],
                   onChanged: (v) {
-                    if (v != null) setDialogState(() => generation = v);
+                    if (v != null) {
+                      setDialogState(() {
+                        generation = v;
+                        tierManuallyEdited = true;
+                      });
+                    }
                   },
                 ),
                 const SizedBox(height: 14),
@@ -224,6 +232,13 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                             selectedParents.add(candidate.id);
                           } else {
                             selectedParents.remove(candidate.id);
+                          }
+                          if (!tierManuallyEdited &&
+                              selectedParents.isNotEmpty) {
+                            final maxParentGen = selectedParents
+                                .map((pid) => byId[pid]?.generation ?? 0)
+                                .reduce(math.max);
+                            generation = (maxParentGen + 1).clamp(-1, 2);
                           }
                         });
                       },
@@ -480,9 +495,40 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     String? currentUserName,
     bool isAdmin,
   ) {
+    // Compute effective visual tier so linked children always sit directly 1 tier below their parents.
+    final memberById = {for (final m in members) m.id: m};
+    final effectiveTierById = <String, int>{
+      for (final m in members) m.id: m.generation,
+    };
+    for (int pass = 0; pass < 4; pass++) {
+      for (final m in members) {
+        final validParents =
+            m.parentIds.where((pid) => memberById.containsKey(pid)).toList();
+        if (validParents.isNotEmpty) {
+          final maxParentTier = validParents
+              .map((pid) => effectiveTierById[pid] ?? 0)
+              .reduce(math.max);
+          effectiveTierById[m.id] = maxParentTier + 1;
+        }
+      }
+      // Keep spouses aligned on the same tier.
+      for (final m in members) {
+        final sid = m.spouseId;
+        if (sid != null && effectiveTierById.containsKey(sid)) {
+          final aligned = math.max(
+            effectiveTierById[m.id]!,
+            effectiveTierById[sid]!,
+          );
+          effectiveTierById[m.id] = aligned;
+          effectiveTierById[sid] = aligned;
+        }
+      }
+    }
+
     final generationMap = <int, List<FamilyMember>>{};
     for (final m in members) {
-      generationMap.putIfAbsent(m.generation, () => []).add(m);
+      final tier = effectiveTierById[m.id] ?? m.generation;
+      generationMap.putIfAbsent(tier, () => []).add(m);
     }
 
     // Ensure a top root tier (-1) exists when Admin is setting up an empty tree.
@@ -711,19 +757,43 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
       }
     }
 
-    // Place any unlinked lower-tier members centered on their row (outside parent subtrees).
+    // Place any unlinked lower-tier members without ever overlapping existing cards on that row.
     for (final entry in unlinkedLowerUnitsByTier.entries) {
+      final tierIdx = tierIndexByGen[entry.key] ?? 0;
+      final rowY = _canvasPadding + tierIdx * (_nodeHeight + _tierGap);
       final list = entry.value;
+
       double rowW = 0;
       for (int i = 0; i < list.length; i++) {
         rowW += list[i].subtreeWidth;
         if (i < list.length - 1) rowW += _unitGap;
       }
+
+      // Start centered unless that collides with already-placed nodes in the same row.
       double orphanX = (canvasWidth - rowW) / 2;
+      final existingInRow = nodeRects.values
+          .where((r) => (r.top - rowY).abs() < 1.0)
+          .toList();
+      final proposedSpan = Rect.fromLTWH(orphanX, rowY, rowW, _nodeHeight);
+      final hasOverlap = existingInRow.any((r) => r.overlaps(proposedSpan));
+      if (hasOverlap && existingInRow.isNotEmpty) {
+        final maxRight =
+            existingInRow.map((r) => r.right).reduce(math.max);
+        orphanX = maxRight + _unitGap;
+      }
+
       for (final orphan in list) {
         placeUnit(orphan, orphanX);
         orphanX += orphan.subtreeWidth + _unitGap;
       }
+    }
+
+    // Expand canvasWidth if any orphan row shifted past the initial right edge.
+    double finalCanvasWidth = canvasWidth;
+    if (nodeRects.isNotEmpty) {
+      final maxNodeRight =
+          nodeRects.values.map((r) => r.right).reduce(math.max);
+      finalCanvasWidth = math.max(finalCanvasWidth, maxNodeRight + _canvasPadding);
     }
 
     return InteractiveViewer(
@@ -738,7 +808,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.center,
             child: SizedBox(
-              width: canvasWidth,
+              width: finalCanvasWidth,
               height: canvasHeight,
               child: Stack(
                 children: [

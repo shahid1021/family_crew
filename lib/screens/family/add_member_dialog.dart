@@ -94,15 +94,12 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
         lower.contains('uncle') ||
         lower.contains('aunt')) {
       inferred = 0;
-    } else if (lower.contains('son') ||
-        lower.contains('daughter') ||
-        lower.contains('child') ||
-        lower.contains('nephew') ||
-        lower.contains('niece')) {
-      inferred = 2;
     } else if (lower.contains('brother') ||
         lower.contains('sister') ||
         lower.contains('cousin') ||
+        lower.contains('son') ||
+        lower.contains('daughter') ||
+        lower.contains('child') ||
         lower.contains('spouse') ||
         lower.contains('husband') ||
         lower.contains('wife') ||
@@ -473,19 +470,19 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                   items: const [
                     DropdownMenuItem(
                       value: -1,
-                      child: Text('Top Tier (Grandparents / Root)'),
+                      child: Text('Tier 1 (Top / Grandparents)'),
                     ),
                     DropdownMenuItem(
                       value: 0,
-                      child: Text('Parents Tier'),
+                      child: Text('Tier 2 (Parents)'),
                     ),
                     DropdownMenuItem(
                       value: 1,
-                      child: Text('My Generation (Siblings / Me)'),
+                      child: Text('Tier 3 (Children)'),
                     ),
                     DropdownMenuItem(
                       value: 2,
-                      child: Text('Children Tier'),
+                      child: Text('Tier 4 (Grandchildren)'),
                     ),
                   ],
                   onChanged: (v) {
