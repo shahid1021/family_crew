@@ -15,13 +15,15 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController(text: 'Vrishitha');
-  DateTime? _selectedDob = DateTime(2001, 5, 14);
+  final _nameController = TextEditingController();
+  final _familyCodeController = TextEditingController();
+  DateTime? _selectedDob;
   bool _isLoading = false;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _familyCodeController.dispose();
     super.dispose();
   }
 
@@ -68,6 +70,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           .registerUserAndSync(
             fullName: _nameController.text.trim(),
             dateOfBirth: _selectedDob!,
+            familyCode: _familyCodeController.text.trim(),
           )
           .timeout(const Duration(seconds: 20));
 
@@ -220,6 +223,38 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 16),
 
+                // Optional Family Code Card (for joining an Admin's Family Crew)
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.borderLight),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: TextFormField(
+                    controller: _familyCodeController,
+                    textCapitalization: TextCapitalization.characters,
+                    style: const TextStyle(fontSize: 15, color: AppTheme.textDark),
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(
+                        Icons.vpn_key_outlined,
+                        color: AppTheme.textGray,
+                      ),
+                      hintText: 'Family Code (optional, e.g. CREW-1234)',
+                      hintStyle: TextStyle(color: AppTheme.textGray, fontSize: 13),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 18),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
                 // Information Pill
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -230,10 +265,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   child: const Row(
                     children: [
                       Icon(Icons.info_outline, size: 18, color: AppTheme.primaryPurple),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'One-time sign up! We remember you on this device forever.',
+                          'Joining an existing family? Enter the exact Name & DOB your Admin added (and Family Code if shared).',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppTheme.primaryDark,

@@ -9,8 +9,10 @@ class FamilyMember {
   final String fullName;
   final String relationship;
   final MemberCategory category;
+  final String familyGroup;
   final DateTime dateOfBirth;
   final String phoneNumber;
+  final String instagramHandle;
   final String avatarUrl;
   final int generation; // -1: Grandparents, 0: Parents, 1: Siblings/Children
   final String? spouseId;
@@ -23,8 +25,10 @@ class FamilyMember {
     required this.fullName,
     required this.relationship,
     this.category = MemberCategory.family,
+    this.familyGroup = 'My Family',
     required this.dateOfBirth,
-    this.phoneNumber = '+1234567890',
+    this.phoneNumber = '',
+    this.instagramHandle = '',
     this.avatarUrl = '',
     this.generation = 0,
     this.spouseId,
@@ -37,11 +41,14 @@ class FamilyMember {
     String? fullName,
     String? relationship,
     MemberCategory? category,
+    String? familyGroup,
     DateTime? dateOfBirth,
     String? phoneNumber,
+    String? instagramHandle,
     String? avatarUrl,
     int? generation,
     String? spouseId,
+    bool clearSpouse = false,
     List<String>? parentIds,
     String? googlePhotosAlbumUrl,
     List<String>? photos,
@@ -51,11 +58,13 @@ class FamilyMember {
       fullName: fullName ?? this.fullName,
       relationship: relationship ?? this.relationship,
       category: category ?? this.category,
+      familyGroup: familyGroup ?? this.familyGroup,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       phoneNumber: phoneNumber ?? this.phoneNumber,
+      instagramHandle: instagramHandle ?? this.instagramHandle,
       avatarUrl: avatarUrl ?? this.avatarUrl,
       generation: generation ?? this.generation,
-      spouseId: spouseId ?? this.spouseId,
+      spouseId: clearSpouse ? null : (spouseId ?? this.spouseId),
       parentIds: parentIds ?? this.parentIds,
       googlePhotosAlbumUrl: googlePhotosAlbumUrl ?? this.googlePhotosAlbumUrl,
       photos: photos ?? this.photos,
@@ -67,8 +76,10 @@ class FamilyMember {
         'fullName': fullName,
         'relationship': relationship,
         'category': category.name,
+        'familyGroup': familyGroup,
         'dateOfBirth': dateOfBirth.toIso8601String(),
         'phoneNumber': phoneNumber,
+        'instagramHandle': instagramHandle,
         'avatarUrl': avatarUrl,
         'generation': generation,
         'spouseId': spouseId,
@@ -85,8 +96,10 @@ class FamilyMember {
           (value) => value.name == json['category'],
           orElse: () => MemberCategory.family,
         ),
+        familyGroup: json['familyGroup'] as String? ?? 'My Family',
         dateOfBirth: DateTime.parse(json['dateOfBirth'] as String),
         phoneNumber: json['phoneNumber'] as String? ?? '',
+        instagramHandle: json['instagramHandle'] as String? ?? '',
         avatarUrl: json['avatarUrl'] as String? ?? '',
         generation: json['generation'] as int? ?? 0,
         spouseId: json['spouseId'] as String?,

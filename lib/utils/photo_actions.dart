@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/family_member.dart';
@@ -332,9 +333,10 @@ class _AdminPinDialogState extends State<_AdminPinDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            appState.isUsingDefaultPin
-                ? 'Enter your Admin PIN to add/manage photos for every family member (default PIN: 1234).'
-                : 'Enter your Admin PIN to add/manage photos.',
+            (appState.isUsingDefaultPin &&
+                    appState.currentUser?.isCrewAdmin != false)
+                ? 'Enter your Admin PIN to add/manage photos and members (default PIN: 1234).'
+                : 'Enter your Admin PIN (ask your Family Admin if you do not have it).',
             style: const TextStyle(fontSize: 13, color: AppTheme.textGray),
           ),
           const SizedBox(height: 12),
@@ -367,6 +369,58 @@ class _AdminPinDialogState extends State<_AdminPinDialog> {
   }
 }
 
+Future<void> downloadPhotoToDevice(
+  BuildContext context,
+  PhotoItem photo,
+  String ownerName,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(
+    const SnackBar(content: Text('Downloading photo...')),
+  );
+
+  try {
+    final uri = Uri.parse(photo.url);
+    final response = await http.get(uri).timeout(const Duration(seconds: 20));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('HTTP ${response.statusCode}');
+    }
+
+    final ext = uri.path.toLowerCase().endsWith('.webp')
+        ? 'webp'
+        : (uri.path.toLowerCase().endsWith('.png') ? 'png' : 'jpg');
+    final safeName = ownerName
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_')
+        .replaceAll(RegExp(r'^_+|_+$'), '');
+    final fileName =
+        '${safeName.isEmpty ? 'family_photo' : safeName}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+    final savedUri = await FilePicker.saveFile(
+      dialogTitle: 'Save Photo',
+      fileName: fileName,
+      bytes: response.bodyBytes,
+      mimeType: ext == 'webp'
+          ? 'image/webp'
+          : (ext == 'png' ? 'image/png' : 'image/jpeg'),
+    );
+
+    if (!context.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          savedUri != null ? 'Photo saved ($fileName)!' : 'Save cancelled.',
+        ),
+      ),
+    );
+  } catch (error) {
+    if (!context.mounted) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text('Download failed: $error')),
+    );
+  }
+}
+
 void showFullscreenPhotoDialog(
   BuildContext context,
   PhotoItem photo,
@@ -388,6 +442,13 @@ void showFullscreenPhotoDialog(
               icon: const Icon(Icons.close, color: Colors.white),
               onPressed: () => Navigator.pop(ctx),
             ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.download_rounded, color: Colors.white),
+                tooltip: 'Download Photo',
+                onPressed: () => downloadPhotoToDevice(ctx, photo, ownerName),
+              ),
+            ],
           ),
           ConstrainedBox(
             constraints: BoxConstraints(

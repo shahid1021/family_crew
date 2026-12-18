@@ -6,8 +6,19 @@ import '../../theme/app_theme.dart';
 
 class AddMemberDialog extends StatefulWidget {
   final FamilyMember? existingMember;
+  final int? initialGeneration;
+  final List<String> initialParentIds;
+  final String? initialSpouseId;
+  final String? initialFamilyGroup;
 
-  const AddMemberDialog({super.key, this.existingMember});
+  const AddMemberDialog({
+    super.key,
+    this.existingMember,
+    this.initialGeneration,
+    this.initialParentIds = const [],
+    this.initialSpouseId,
+    this.initialFamilyGroup,
+  });
 
   @override
   State<AddMemberDialog> createState() => _AddMemberDialogState();
@@ -17,7 +28,9 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _relationController;
+  late final TextEditingController _familyGroupController;
   late final TextEditingController _phoneController;
+  late final TextEditingController _instagramController;
   late final TextEditingController _albumUrlController;
   late DateTime _dob;
   late MemberCategory _category;
@@ -34,21 +47,29 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
     _nameController = TextEditingController(text: existing?.fullName ?? '');
     _relationController =
         TextEditingController(text: existing?.relationship ?? '');
+    _familyGroupController = TextEditingController(
+      text: existing?.familyGroup ?? widget.initialFamilyGroup ?? 'My Family',
+    );
     _phoneController =
         TextEditingController(text: existing?.phoneNumber ?? '');
+    _instagramController =
+        TextEditingController(text: existing?.instagramHandle ?? '');
     _albumUrlController =
         TextEditingController(text: existing?.googlePhotosAlbumUrl ?? '');
     _dob = existing?.dateOfBirth ?? DateTime(1995, 1, 1);
     _category = existing?.category ?? MemberCategory.family;
-    _generation = existing?.generation ?? 1;
-    _generationEditedManually = existing != null;
+    _generation = existing?.generation ?? widget.initialGeneration ?? 1;
+    _generationEditedManually =
+        existing != null || widget.initialGeneration != null;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _relationController.dispose();
+    _familyGroupController.dispose();
     _phoneController.dispose();
+    _instagramController.dispose();
     _albumUrlController.dispose();
     super.dispose();
   }
@@ -104,14 +125,19 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
     if (!_formKey.currentState!.validate() || _isSaving) return;
     setState(() => _isSaving = true);
 
+    final familyGroup = _familyGroupController.text.trim().isNotEmpty
+        ? _familyGroupController.text.trim()
+        : 'My Family';
     final existing = widget.existingMember;
     final member = existing != null
         ? existing.copyWith(
             fullName: _nameController.text.trim(),
             relationship: _relationController.text.trim(),
             category: _category,
+            familyGroup: familyGroup,
             dateOfBirth: _dob,
             phoneNumber: _phoneController.text.trim(),
+            instagramHandle: _instagramController.text.trim(),
             generation: _generation,
             googlePhotosAlbumUrl: _albumUrlController.text.trim(),
           )
@@ -120,19 +146,33 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
             fullName: _nameController.text.trim(),
             relationship: _relationController.text.trim(),
             category: _category,
+            familyGroup: familyGroup,
             dateOfBirth: _dob,
             phoneNumber: _phoneController.text.trim(),
+            instagramHandle: _instagramController.text.trim(),
             generation: _generation,
+            parentIds: widget.initialParentIds,
+            spouseId: widget.initialSpouseId,
             googlePhotosAlbumUrl: _albumUrlController.text.trim(),
             avatarUrl:
                 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
           );
 
     try {
+      final appState = AppState();
       if (_isEditing) {
-        await AppState().updateMemberAndSync(member);
+        await appState.updateMemberAndSync(member);
       } else {
-        await AppState().addMemberAndSync(member);
+        await appState.addMemberAndSync(member);
+        if (widget.initialSpouseId != null &&
+            widget.initialSpouseId!.isNotEmpty) {
+          await appState.connectTreeMembers(
+            member: member,
+            generation: _generation,
+            parentIds: widget.initialParentIds,
+            spouseId: widget.initialSpouseId,
+          );
+        }
       }
       if (!mounted) return;
       Navigator.pop(context);
@@ -141,7 +181,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
           content: Text(
             _isEditing
                 ? '${member.fullName} updated!'
-                : '${member.fullName} added to Family Crew!',
+                : '${member.fullName} added to $familyGroup!',
           ),
         ),
       );
@@ -157,6 +197,12 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final existingGroups = {
+      'My Family',
+      'Relatives',
+      ...AppState().familyGroups,
+    }.toList();
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       backgroundColor: Colors.white,
@@ -186,7 +232,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
@@ -203,7 +249,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                   controller: _relationController,
                   onChanged: _onRelationshipChanged,
                   decoration: InputDecoration(
-                    labelText: 'Relationship (e.g. Uncle, Cousin, Mother)',
+                    labelText: 'Relationship (e.g. Father, Uncle, Cousin)',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -214,11 +260,45 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
+                  controller: _familyGroupController,
+                  decoration: InputDecoration(
+                    labelText: 'Family Group Name (e.g. My Family, Uncle\'s Family)',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: existingGroups.map((grp) {
+                    return ActionChip(
+                      label: Text(grp, style: const TextStyle(fontSize: 11)),
+                      backgroundColor: AppTheme.softLavender,
+                      onPressed: () =>
+                          setState(() => _familyGroupController.text = grp),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    labelText: 'Phone Number (with country code for WhatsApp)',
+                    labelText: 'Phone Number (with country code)',
                     hintText: '+91 9876543210',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _instagramController,
+                  decoration: InputDecoration(
+                    labelText: 'Instagram Username (optional)',
+                    hintText: '@username',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -279,7 +359,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                   key: ValueKey(_generation),
                   initialValue: _generation,
                   decoration: InputDecoration(
-                    labelText: 'Tree Generation',
+                    labelText: 'Tree Generation Tier',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -287,7 +367,7 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
                   items: const [
                     DropdownMenuItem(
                       value: -1,
-                      child: Text('Grandparents Tier'),
+                      child: Text('Top Tier (Grandparents / Root)'),
                     ),
                     DropdownMenuItem(
                       value: 0,

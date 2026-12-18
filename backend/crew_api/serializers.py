@@ -3,9 +3,19 @@ from .models import EventItem, FamilyMember, PhotoItem, Profile
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    effective_owner_id = serializers.UUIDField(read_only=True)
+
     class Meta:
         model = Profile
-        fields = ["id", "full_name", "date_of_birth", "role", "avatar_url"]
+        fields = [
+            "id",
+            "full_name",
+            "date_of_birth",
+            "role",
+            "family_code",
+            "effective_owner_id",
+            "avatar_url",
+        ]
 
 
 class FamilyMemberSerializer(serializers.ModelSerializer):
@@ -19,8 +29,10 @@ class FamilyMemberSerializer(serializers.ModelSerializer):
             "full_name",
             "relationship",
             "category",
+            "family_group",
             "date_of_birth",
             "phone_number",
+            "instagram_handle",
             "avatar_url",
             "generation",
             "spouse_id",

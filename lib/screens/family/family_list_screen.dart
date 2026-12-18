@@ -15,7 +15,7 @@ class FamilyListScreen extends StatefulWidget {
 }
 
 class _FamilyListScreenState extends State<FamilyListScreen> {
-  MemberCategory? _selectedCategory;
+  String? _selectedFamilyGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +26,17 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
       builder: (context, _) {
         final allMembers = appState.members;
         final isAdmin = appState.isAdmin;
-        final displayedMembers = _selectedCategory == null
+        final groups = appState.familyGroups;
+
+        if (_selectedFamilyGroup != null &&
+            !groups.contains(_selectedFamilyGroup)) {
+          _selectedFamilyGroup = null;
+        }
+
+        final displayedMembers = _selectedFamilyGroup == null
             ? allMembers
             : allMembers
-                .where((m) => m.category == _selectedCategory)
+                .where((m) => m.familyGroup == _selectedFamilyGroup)
                 .toList();
 
         return Scaffold(
@@ -48,7 +55,9 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
                     onTap: () {
                       showDialog(
                         context: context,
-                        builder: (_) => const AddMemberDialog(),
+                        builder: (_) => AddMemberDialog(
+                          initialFamilyGroup: _selectedFamilyGroup,
+                        ),
                       );
                     },
                     borderRadius: BorderRadius.circular(20),
@@ -77,38 +86,31 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
           body: Column(
             children: [
               const SizedBox(height: 12),
-              // Filter Category Pills
+              // Categorized by Family Group Pills with counts
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
                     _buildFilterPill(
-                      label: 'All',
-                      isSelected: _selectedCategory == null,
-                      onTap: () => setState(() => _selectedCategory = null),
+                      label: 'All (${allMembers.length})',
+                      isSelected: _selectedFamilyGroup == null,
+                      onTap: () => setState(() => _selectedFamilyGroup = null),
                     ),
-                    const SizedBox(width: 8),
-                    _buildFilterPill(
-                      label: 'Family',
-                      isSelected: _selectedCategory == MemberCategory.family,
-                      onTap: () => setState(
-                          () => _selectedCategory = MemberCategory.family),
-                    ),
-                    const SizedBox(width: 8),
-                    _buildFilterPill(
-                      label: 'Relatives',
-                      isSelected: _selectedCategory == MemberCategory.relatives,
-                      onTap: () => setState(
-                          () => _selectedCategory = MemberCategory.relatives),
-                    ),
-                    const SizedBox(width: 8),
-                    _buildFilterPill(
-                      label: 'Others',
-                      isSelected: _selectedCategory == MemberCategory.others,
-                      onTap: () => setState(
-                          () => _selectedCategory = MemberCategory.others),
-                    ),
+                    ...groups.map((grp) {
+                      final count = allMembers
+                          .where((m) => m.familyGroup == grp)
+                          .length;
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 8.0),
+                        child: _buildFilterPill(
+                          label: '$grp ($count)',
+                          isSelected: _selectedFamilyGroup == grp,
+                          onTap: () =>
+                              setState(() => _selectedFamilyGroup = grp),
+                        ),
+                      );
+                    }),
                   ],
                 ),
               ),
@@ -116,15 +118,25 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
 
               // Members List
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  itemCount: displayedMembers.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final member = displayedMembers[index];
-                    return _buildMemberCard(context, member);
-                  },
-                ),
+                child: displayedMembers.isEmpty
+                    ? Center(
+                        child: Text(
+                          isAdmin
+                              ? 'Tap + above to add family members.'
+                              : 'No family members added yet.',
+                          style: const TextStyle(color: AppTheme.textGray),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 8),
+                        itemCount: displayedMembers.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) {
+                          final member = displayedMembers[index];
+                          return _buildMemberCard(context, member);
+                        },
+                      ),
               ),
             ],
           ),
@@ -143,7 +155,7 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
       borderRadius: BorderRadius.circular(24),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? AppTheme.primaryPurple : AppTheme.softLavender,
           borderRadius: BorderRadius.circular(24),
@@ -161,6 +173,7 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
   }
 
   Widget _buildMemberCard(BuildContext context, FamilyMember member) {
+    final hasAvatar = member.avatarUrl.trim().isNotEmpty;
     return InkWell(
       onTap: () => Navigator.push(
         context,
@@ -174,10 +187,10 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppTheme.borderLight.withOpacity(0.6)),
+          border: Border.all(color: AppTheme.borderLight.withValues(alpha: 0.6)),
           boxShadow: [
             BoxShadow(
-              color: AppTheme.primaryPurple.withOpacity(0.03),
+              color: AppTheme.primaryPurple.withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -185,22 +198,17 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
         ),
         child: Row(
           children: [
-            // Circular Avatar
             CircleAvatar(
               radius: 26,
               backgroundColor: AppTheme.softLavender,
-              backgroundImage: member.avatarUrl.trim().isNotEmpty
-                  ? NetworkImage(member.avatarUrl)
-                  : null,
-              onBackgroundImageError:
-                  member.avatarUrl.trim().isNotEmpty ? (_, __) {} : null,
-              child: member.avatarUrl.trim().isEmpty
+              backgroundImage:
+                  hasAvatar ? NetworkImage(member.avatarUrl) : null,
+              onBackgroundImageError: hasAvatar ? (_, __) {} : null,
+              child: !hasAvatar
                   ? const Icon(Icons.person, color: AppTheme.primaryPurple)
                   : null,
             ),
             const SizedBox(width: 16),
-
-            // Name & Relationship
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,28 +223,27 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    member.relationship,
+                    '${member.relationship} • ${member.familyGroup}',
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 12,
                       color: AppTheme.textGray,
                     ),
                   ),
                 ],
               ),
             ),
-
-            // Phone Dialer Action
             IconButton(
-              icon: const Icon(Icons.phone_outlined,
-                  color: AppTheme.primaryPurple, size: 22),
+              icon: const Icon(
+                Icons.phone_outlined,
+                color: AppTheme.primaryPurple,
+                size: 22,
+              ),
               onPressed: () => callPhoneNumber(
                 context,
                 name: member.fullName,
                 phoneNumber: member.phoneNumber,
               ),
             ),
-
-            // Chevron
             const Icon(
               Icons.chevron_right_rounded,
               color: AppTheme.textGray,
@@ -248,4 +255,3 @@ class _FamilyListScreenState extends State<FamilyListScreen> {
     );
   }
 }
-

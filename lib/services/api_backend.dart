@@ -119,12 +119,14 @@ class ApiBackend {
   Future<UserProfile> saveUserProfile({
     required String fullName,
     required DateTime dateOfBirth,
+    String familyCode = '',
   }) async {
     final payload = <String, dynamic>{
       if (_profileId != null && _profileId!.isNotEmpty) 'id': _profileId,
       'full_name': fullName,
       'date_of_birth': _dateOnly(dateOfBirth),
-      'role': 'Me',
+      if (familyCode.trim().isNotEmpty)
+        'family_code': familyCode.trim().toUpperCase(),
     };
 
     final response = await http
@@ -173,8 +175,10 @@ class ApiBackend {
             'full_name': member.fullName,
             'relationship': member.relationship,
             'category': member.category.name,
+            'family_group': member.familyGroup,
             'date_of_birth': _dateOnly(member.dateOfBirth),
             'phone_number': member.phoneNumber,
+            'instagram_handle': member.instagramHandle,
             'avatar_url': member.avatarUrl,
             'generation': member.generation,
             'spouse_id': member.spouseId,
@@ -288,9 +292,14 @@ class ApiBackend {
 
   void _ensureOk(http.Response response) {
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw HttpException(
-        'API error ${response.statusCode}: ${response.body}',
-      );
+      String detail = response.body;
+      try {
+        final parsed = jsonDecode(response.body);
+        if (parsed is Map<String, dynamic> && parsed['detail'] != null) {
+          detail = parsed['detail'].toString();
+        }
+      } catch (_) {}
+      throw HttpException(detail);
     }
   }
 
@@ -299,6 +308,7 @@ class ApiBackend {
         'fullName': row['full_name'],
         'dateOfBirth': row['date_of_birth'],
         'role': row['role'],
+        'familyCode': row['family_code'] ?? '',
         'avatarUrl': row['avatar_url'] ?? '',
       });
 
@@ -310,8 +320,12 @@ class ApiBackend {
           (value) => value.name == row['category'],
           orElse: () => MemberCategory.family,
         ),
+        familyGroup: (row['family_group'] as String?)?.trim().isNotEmpty == true
+            ? (row['family_group'] as String).trim()
+            : 'My Family',
         dateOfBirth: DateTime.parse(row['date_of_birth'] as String),
         phoneNumber: row['phone_number'] as String? ?? '',
+        instagramHandle: row['instagram_handle'] as String? ?? '',
         avatarUrl: row['avatar_url'] as String? ?? '',
         generation: row['generation'] as int? ?? 0,
         spouseId: row['spouse_id'] as String?,

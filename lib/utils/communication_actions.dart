@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/family_member.dart';
@@ -50,6 +51,44 @@ Future<void> openWhatsApp(
       const SnackBar(
         content: Text('Could not open WhatsApp. Make sure WhatsApp is installed.'),
       ),
+    );
+  }
+}
+
+Future<void> openInstagram(
+  BuildContext context, {
+  required String name,
+  required String handleOrUrl,
+}) async {
+  final raw = handleOrUrl.trim();
+  if (raw.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('No Instagram handle saved for $name yet.')),
+    );
+    return;
+  }
+
+  Uri? uri;
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    uri = Uri.tryParse(raw);
+  } else {
+    final username = raw.replaceFirst(RegExp(r'^@+'), '').trim();
+    if (username.isNotEmpty) {
+      uri = Uri.https('www.instagram.com', '/$username/');
+    }
+  }
+
+  if (uri == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Invalid Instagram username or link.')),
+    );
+    return;
+  }
+
+  final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!launched && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not open Instagram for $raw.')),
     );
   }
 }
@@ -142,6 +181,119 @@ Future<void> showWhatsAppBirthdayDialog(
           },
           icon: const Icon(Icons.send_rounded, size: 18),
           label: const Text('Send to Group'),
+        ),
+      ],
+    ),
+  );
+}
+
+Future<void> showGiveMemberAccessDialog(
+  BuildContext context,
+  FamilyMember member,
+) async {
+  final familyCode = AppState().currentUser?.familyCode ?? '';
+  final dobText =
+      '${member.dateOfBirth.day}/${member.dateOfBirth.month}/${member.dateOfBirth.year}';
+  final inviteText = StringBuffer()
+    ..writeln('Hi ${member.fullName}! Join our Family Crew app.')
+    ..writeln('Sign up once using these exact details:')
+    ..writeln('Name: ${member.fullName}')
+    ..writeln('Date of Birth: $dobText');
+  if (familyCode.isNotEmpty) {
+    inviteText.writeln('Family Code: $familyCode');
+  }
+  final message = inviteText.toString().trim();
+
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: const Row(
+        children: [
+          Icon(Icons.vpn_key_outlined, color: AppTheme.primaryPurple),
+          SizedBox(width: 8),
+          Expanded(child: Text('Give App Access')),
+        ],
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Share these sign-up details with ${member.fullName} so they get access to the family crew:',
+            style: const TextStyle(fontSize: 13, color: AppTheme.textGray),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppTheme.softLavender,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppTheme.borderLight),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Name: ${member.fullName}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Date of Birth: $dobText',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                if (familyCode.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Family Code: $familyCode',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryPurple,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton.icon(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: message));
+            if (ctx.mounted) Navigator.pop(ctx);
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Access details copied!')),
+              );
+            }
+          },
+          icon: const Icon(Icons.copy_rounded, size: 18),
+          label: const Text('Copy'),
+        ),
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.accentGreen,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () {
+            Navigator.pop(ctx);
+            openWhatsApp(
+              context,
+              phoneNumber: member.phoneNumber,
+              message: message,
+            );
+          },
+          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+          label: const Text('Send WhatsApp'),
         ),
       ],
     ),

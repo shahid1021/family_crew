@@ -436,7 +436,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                         ),
                       ),
                       Text(
-                        'Signed in as $userName',
+                        appState.currentUser?.familyCode.isNotEmpty == true
+                            ? '$userName • ${appState.currentUser!.familyCode}'
+                            : 'Signed in as $userName',
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppTheme.textGray,
@@ -524,8 +526,9 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
               leading: const Icon(Icons.refresh_rounded, color: Colors.orange),
               title: const Text('Test Sign Up Again'),
               subtitle: const Text('Clears session to test onboarding'),
-              onTap: () {
-                appState.resetUserForTesting();
+              onTap: () async {
+                await appState.resetUserForTesting();
+                if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (_) => const OnboardingScreen()),
@@ -557,6 +560,18 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
             Text('Date of Birth: ${user != null ? "${user.dateOfBirth.day}/${user.dateOfBirth.month}/${user.dateOfBirth.year}" : "14/5/2001"}'),
             const SizedBox(height: 8),
             Text('Age: ${user?.age ?? 25} years old'),
+            const SizedBox(height: 8),
+            Text('Role: ${user?.role ?? "Member"}'),
+            if (user != null && user.familyCode.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Family Code: ${user.familyCode}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.primaryPurple,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             const Text(
               'Status: Logged in permanently (One-time setup complete)',

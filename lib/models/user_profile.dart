@@ -4,6 +4,7 @@ class UserProfile {
   final DateTime dateOfBirth;
   final String avatarUrl;
   final String role;
+  final String familyCode;
 
   UserProfile({
     required this.id,
@@ -11,7 +12,10 @@ class UserProfile {
     required this.dateOfBirth,
     this.avatarUrl = '',
     this.role = 'Family Member',
+    this.familyCode = '',
   });
+
+  bool get isCrewAdmin => role.toLowerCase() == 'admin';
 
   int get age {
     final now = DateTime.now();
@@ -29,6 +33,7 @@ class UserProfile {
         'dateOfBirth': dateOfBirth.toIso8601String(),
         'avatarUrl': avatarUrl,
         'role': role,
+        'familyCode': familyCode,
       };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
@@ -37,6 +42,7 @@ class UserProfile {
         dateOfBirth: DateTime.parse(json['dateOfBirth'] as String),
         avatarUrl: json['avatarUrl'] as String? ?? '',
         role: json['role'] as String? ?? 'Family Member',
+        familyCode: json['familyCode'] as String? ?? '',
       );
 }
 

@@ -68,13 +68,24 @@ class AppState extends ChangeNotifier {
   Future<void> registerUserAndSync({
     required String fullName,
     required DateTime dateOfBirth,
+    String familyCode = '',
   }) async {
     if (_backend.isAvailable) {
       final isFirstSetup = _currentUser == null;
       _currentUser = await _backend.saveUserProfile(
         fullName: fullName,
         dateOfBirth: dateOfBirth,
+        familyCode: familyCode,
       );
+      if (_currentUser!.isCrewAdmin) {
+        _isAdmin = true;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool(_isAdminKey, true);
+      } else {
+        _isAdmin = false;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool(_isAdminKey, false);
+      }
       if (isFirstSetup) {
         _members = await _backend.loadMembers();
         _events = await _backend.loadEvents();
@@ -136,9 +147,13 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void resetUserForTesting() {
+  Future<void> resetUserForTesting() async {
     _currentUser = null;
-    _backend.clearSession();
+    _isAdmin = false;
+    _photos = [];
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_isAdminKey, false);
+    await _backend.clearSession();
     _initDefaultData();
     notifyListeners();
   }
@@ -196,6 +211,61 @@ class AppState extends ChangeNotifier {
       );
       if (evtIdx != -1) {
         await _backend.saveEvent(_events[evtIdx]);
+      }
+    }
+  }
+
+  List<String> get familyGroups {
+    final seen = <String>{};
+    final groups = <String>[];
+    for (final m in _members) {
+      final group = m.familyGroup.trim().isNotEmpty
+          ? m.familyGroup.trim()
+          : 'My Family';
+      if (seen.add(group)) groups.add(group);
+    }
+    return groups;
+  }
+
+  Future<void> connectTreeMembers({
+    required FamilyMember member,
+    required int generation,
+    required List<String> parentIds,
+    String? spouseId,
+  }) async {
+    final oldSpouseId = member.spouseId;
+
+    // Update target member.
+    final updatedMember = member.copyWith(
+      generation: generation,
+      parentIds: parentIds,
+      spouseId: spouseId,
+      clearSpouse: spouseId == null || spouseId.isEmpty,
+    );
+    await updateMemberAndSync(updatedMember);
+
+    // Clear old spouse link if changed.
+    if (oldSpouseId != null &&
+        oldSpouseId.isNotEmpty &&
+        oldSpouseId != spouseId) {
+      final oldIdx = _members.indexWhere((m) => m.id == oldSpouseId);
+      if (oldIdx != -1 && _members[oldIdx].spouseId == member.id) {
+        await updateMemberAndSync(
+          _members[oldIdx].copyWith(clearSpouse: true),
+        );
+      }
+    }
+
+    // Link new spouse symmetrically.
+    if (spouseId != null && spouseId.isNotEmpty) {
+      final newIdx = _members.indexWhere((m) => m.id == spouseId);
+      if (newIdx != -1 && _members[newIdx].spouseId != member.id) {
+        await updateMemberAndSync(
+          _members[newIdx].copyWith(
+            spouseId: member.id,
+            generation: generation,
+          ),
+        );
       }
     }
   }

@@ -165,24 +165,99 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.softLavender,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          member.relationship,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.primaryPurple,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.softLavender,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              member.relationship,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.primaryPurple,
+                              ),
+                            ),
                           ),
-                        ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.background,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: AppTheme.borderLight),
+                            ),
+                            child: Text(
+                              member.familyGroup,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: AppTheme.textGray,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
+                      if (member.phoneNumber.trim().isNotEmpty ||
+                          member.instagramHandle.trim().isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 14,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            if (member.phoneNumber.trim().isNotEmpty)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.phone_outlined,
+                                    size: 15,
+                                    color: AppTheme.textGray,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    member.phoneNumber,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppTheme.textDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if (member.instagramHandle.trim().isNotEmpty)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 15,
+                                    color: Colors.pinkAccent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    member.instagramHandle,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: AppTheme.textDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -233,7 +308,7 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: OutlinedButton.icon(
                               onPressed: () => callPhoneNumber(
@@ -261,10 +336,105 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                           ),
                         ],
                       ),
+                      if (member.instagramHandle.trim().isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => openInstagram(
+                              context,
+                              name: member.fullName,
+                              handleOrUrl: member.instagramHandle,
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.pinkAccent,
+                              side: const BorderSide(color: Colors.pinkAccent),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.camera_alt_outlined,
+                              size: 18,
+                            ),
+                            label: Text(
+                              'Instagram (${member.instagramHandle})',
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
+
+                // Admin: Give App Access Card
+                if (isAdmin) ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppTheme.borderLight),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: const BoxDecoration(
+                            color: AppTheme.softLavender,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.vpn_key_outlined,
+                            color: AppTheme.primaryPurple,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Member App Access',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.textDark,
+                                ),
+                              ),
+                              Text(
+                                'Share login Name, DOB & Family Code with ${member.fullName.split(' ').first}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppTheme.textGray,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            minimumSize: Size.zero,
+                          ),
+                          onPressed: () =>
+                              showGiveMemberAccessDialog(context, member),
+                          child: const Text(
+                            'Give Access',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
 
                 // Google Photos Album Card
                 Container(
@@ -455,6 +625,30 @@ class _MemberDetailScreenState extends State<MemberDetailScreen> {
                                     ),
                                   ),
                                 ),
+                              Positioned(
+                                bottom: 6,
+                                right: 6,
+                                child: InkWell(
+                                  onTap: () => downloadPhotoToDevice(
+                                    context,
+                                    item,
+                                    member.fullName,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.55),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.download_rounded,
+                                      color: Colors.white,
+                                      size: 16,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),

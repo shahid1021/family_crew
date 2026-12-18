@@ -540,6 +540,30 @@ class _PhotoVaultScreenState extends State<PhotoVaultScreen> {
                             ),
                           ),
                         ),
+                      )
+                    else
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: InkWell(
+                          onTap: () => downloadPhotoToDevice(
+                            context,
+                            photo,
+                            ownerName,
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.55),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.download_rounded,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 ),

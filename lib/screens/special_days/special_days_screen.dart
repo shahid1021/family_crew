@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import '../../models/event_item.dart';
 import '../../models/family_member.dart';
 import '../../services/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/communication_actions.dart';
 import '../../utils/photo_actions.dart';
-import '../calendar/calendar_screen.dart';
 
 class SpecialDaysScreen extends StatefulWidget {
   const SpecialDaysScreen({super.key});
@@ -23,6 +23,13 @@ class _SpecialDaysScreenState extends State<SpecialDaysScreen> {
       if (m.id == id) return m;
     }
     return null;
+  }
+
+  Future<void> _showAddSpecialDayDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => const _AddSpecialDayDialog(),
+    );
   }
 
   @override
@@ -54,10 +61,7 @@ class _SpecialDaysScreenState extends State<SpecialDaysScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 16.0),
                   child: InkWell(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CalendarScreen()),
-                    ),
+                    onTap: _showAddSpecialDayDialog,
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
                       width: 38,
@@ -325,6 +329,182 @@ class _SpecialDaysScreenState extends State<SpecialDaysScreen> {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _AddSpecialDayDialog extends StatefulWidget {
+  const _AddSpecialDayDialog();
+
+  @override
+  State<_AddSpecialDayDialog> createState() => _AddSpecialDayDialogState();
+}
+
+class _AddSpecialDayDialogState extends State<_AddSpecialDayDialog> {
+  final TextEditingController _titleController = TextEditingController();
+  EventType _type = EventType.birthday;
+  DateTime _selectedDate = DateTime.now();
+  String? _selectedMemberId;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(1950),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      setState(() => _selectedDate = picked);
+    }
+  }
+
+  Future<void> _save() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty || _saving) return;
+    setState(() => _saving = true);
+
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final subtitle =
+        '${months[_selectedDate.month - 1]} ${_selectedDate.day}, ${_selectedDate.year}';
+
+    try {
+      await AppState().addEventAndSync(
+        EventItem(
+          id: const Uuid().v4(),
+          title: title,
+          subtitle: subtitle,
+          date: _selectedDate,
+          type: _type,
+          memberId: _selectedMemberId,
+        ),
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save special day: $error')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final members = AppState().members;
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: const Text('Add Special Day'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _titleController,
+              decoration: InputDecoration(
+                labelText: 'Title (e.g. Parents Anniversary)',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<EventType>(
+              initialValue: _type,
+              decoration: InputDecoration(
+                labelText: 'Occasion Type',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: EventType.birthday,
+                  child: Text('Birthday'),
+                ),
+                DropdownMenuItem(
+                  value: EventType.anniversary,
+                  child: Text('Anniversary'),
+                ),
+                DropdownMenuItem(
+                  value: EventType.other,
+                  child: Text('Other Occasion'),
+                ),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _type = v);
+              },
+            ),
+            if (members.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                initialValue: _selectedMemberId,
+                decoration: InputDecoration(
+                  labelText: 'Link Family Member (optional)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('None'),
+                  ),
+                  ...members.map(
+                    (m) => DropdownMenuItem<String?>(
+                      value: m.id,
+                      child: Text(m.fullName),
+                    ),
+                  ),
+                ],
+                onChanged: (v) => setState(() => _selectedMemberId = v),
+              ),
+            ],
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Date'),
+              subtitle: Text(
+                '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+              ),
+              trailing: const Icon(
+                Icons.calendar_today_outlined,
+                color: AppTheme.primaryPurple,
+              ),
+              onTap: _pickDate,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Save'),
+        ),
+      ],
     );
   }
 }

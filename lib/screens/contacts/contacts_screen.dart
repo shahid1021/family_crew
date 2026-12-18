@@ -25,11 +25,12 @@ class _ContactsScreenState extends State<ContactsScreen> {
       builder: (context, _) {
         final isAdmin = appState.isAdmin;
         final members = appState.members.where((m) {
-          return m.fullName.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              m.relationship
-                  .toLowerCase()
-                  .contains(_searchQuery.toLowerCase()) ||
-              m.phoneNumber.toLowerCase().contains(_searchQuery.toLowerCase());
+          final q = _searchQuery.toLowerCase();
+          return m.fullName.toLowerCase().contains(q) ||
+              m.relationship.toLowerCase().contains(q) ||
+              m.familyGroup.toLowerCase().contains(q) ||
+              m.phoneNumber.toLowerCase().contains(q) ||
+              m.instagramHandle.toLowerCase().contains(q);
         }).toList();
 
         return Scaffold(
@@ -197,6 +198,18 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                     onPressed: () => openWhatsApp(
                                       context,
                                       phoneNumber: m.phoneNumber,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.camera_alt_outlined,
+                                      color: Colors.pinkAccent,
+                                    ),
+                                    tooltip: 'Instagram',
+                                    onPressed: () => openInstagram(
+                                      context,
+                                      name: m.fullName,
+                                      handleOrUrl: m.instagramHandle,
                                     ),
                                   ),
                                 ],

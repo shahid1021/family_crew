@@ -4,7 +4,9 @@ CREATE TABLE IF NOT EXISTS profiles (
     id UUID PRIMARY KEY,
     full_name VARCHAR(150) NOT NULL,
     date_of_birth DATE NOT NULL,
-    role VARCHAR(60) NOT NULL DEFAULT 'Me',
+    role VARCHAR(60) NOT NULL DEFAULT 'Admin',
+    family_code VARCHAR(16) NOT NULL DEFAULT '',
+    crew_owner_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
     avatar_url TEXT NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -15,8 +17,10 @@ CREATE TABLE IF NOT EXISTS family_members (
     full_name VARCHAR(150) NOT NULL,
     relationship VARCHAR(80) NOT NULL,
     category VARCHAR(30) NOT NULL DEFAULT 'family',
+    family_group VARCHAR(80) NOT NULL DEFAULT 'My Family',
     date_of_birth DATE NOT NULL,
     phone_number VARCHAR(40) NOT NULL DEFAULT '',
+    instagram_handle VARCHAR(80) NOT NULL DEFAULT '',
     avatar_url TEXT NOT NULL DEFAULT '',
     generation INTEGER NOT NULL DEFAULT 0,
     spouse_id VARCHAR(64),
