@@ -24,9 +24,29 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
   static const double _canvasPadding = 32;
 
   final TransformationController _transController = TransformationController();
+  Size? _lastViewportSize;
+  Size? _lastCanvasSize;
 
-  void _resetZoom() {
-    _transController.value = Matrix4.identity();
+  void _fitToScreen() {
+    final viewport = _lastViewportSize;
+    final canvas = _lastCanvasSize;
+    if (viewport == null ||
+        canvas == null ||
+        viewport.width <= 0 ||
+        viewport.height <= 0 ||
+        canvas.width <= 0 ||
+        canvas.height <= 0) {
+      return;
+    }
+
+    final scale = math
+        .min(viewport.width / canvas.width, viewport.height / canvas.height)
+        .clamp(0.2, 1.0);
+    final dx = (viewport.width - canvas.width * scale) / 2;
+    final dy = (viewport.height - canvas.height * scale) / 2;
+
+    _transController.value = Matrix4.diagonal3Values(scale, scale, 1.0)
+      ..setTranslationRaw(dx, dy, 0.0);
   }
 
   void _openAddMemberDialog({
@@ -330,11 +350,11 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                 ),
               IconButton(
                 icon: const Icon(
-                  Icons.fullscreen_rounded,
+                  Icons.fit_screen_rounded,
                   color: AppTheme.textDark,
                 ),
-                tooltip: 'Reset Zoom',
-                onPressed: _resetZoom,
+                tooltip: 'Fit Tree to Screen',
+                onPressed: _fitToScreen,
               ),
             ],
           ),
@@ -633,36 +653,44 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
       currentY += _nodeHeight + _tierGap;
     }
 
-    return InteractiveViewer(
-      transformationController: _transController,
-      boundaryMargin: const EdgeInsets.all(100),
-      minScale: 0.4,
-      maxScale: 2.5,
-      child: Center(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SingleChildScrollView(
-            child: SizedBox(
-              width: canvasWidth,
-              height: canvasHeight,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _FamilyLinesPainter(
-                        members: members,
-                        nodeRects: nodeRects,
-                        color: AppTheme.primaryLight,
-                      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+        final canvas = Size(canvasWidth, canvasHeight);
+        if (_lastViewportSize != viewport || _lastCanvasSize != canvas) {
+          _lastViewportSize = viewport;
+          _lastCanvasSize = canvas;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _fitToScreen();
+          });
+        }
+
+        return InteractiveViewer(
+          transformationController: _transController,
+          constrained: false,
+          boundaryMargin: const EdgeInsets.all(140),
+          minScale: 0.2,
+          maxScale: 2.5,
+          child: SizedBox(
+            width: canvasWidth,
+            height: canvasHeight,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _FamilyLinesPainter(
+                      members: members,
+                      nodeRects: nodeRects,
+                      color: AppTheme.primaryLight,
                     ),
                   ),
-                  ...positionedWidgets,
-                ],
-              ),
+                ),
+                ...positionedWidgets,
+              ],
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
