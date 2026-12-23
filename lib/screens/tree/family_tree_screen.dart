@@ -16,8 +16,8 @@ class FamilyTreeScreen extends StatefulWidget {
 }
 
 class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
-  static const double _nodeWidth = 84;
-  static const double _nodeHeight = 88;
+  static const double _nodeWidth = 86;
+  static const double _nodeHeight = 96;
   static const double _spouseGap = 10;
   static const double _unitGap = 18;
   static const double _childGap = 8;
@@ -1099,7 +1099,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                     ],
                   ),
                   child: CircleAvatar(
-                    radius: 21,
+                    radius: 20,
                     backgroundColor: isMe
                         ? AppTheme.softLavender
                         : const Color(0xFFEAF5E6),
@@ -1109,7 +1109,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                     child: !hasAvatar
                         ? Icon(
                             Icons.person_rounded,
-                            size: 24,
+                            size: 22,
                             color: isMe
                                 ? AppTheme.primaryPurple
                                 : const Color(0xFF4F8748),
@@ -1117,12 +1117,12 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                         : null,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 2),
                 // Compact rounded name & relation pill
                 Container(
                   constraints: const BoxConstraints(maxWidth: _nodeWidth - 2),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                   decoration: BoxDecoration(
                     color: isMe
                         ? const Color(0xFFF6F2FF)
@@ -1539,13 +1539,13 @@ class _OrganicTreePainter extends CustomPainter {
 class _FamilyLinesPainter extends CustomPainter {
   final List<FamilyMember> members;
   final Map<String, Rect> nodeRects;
-  final Set<String> splitTrunkNodes;
+  final Set<String>? splitTrunkNodes;
   final Color color;
 
   const _FamilyLinesPainter({
     required this.members,
     required this.nodeRects,
-    this.splitTrunkNodes = const {},
+    this.splitTrunkNodes,
     required this.color,
   });
 
@@ -1641,7 +1641,8 @@ class _FamilyLinesPainter extends CustomPainter {
         startY = parentRects[0].bottom - 4;
       }
 
-      final isSplitParent = pIds.any(splitTrunkNodes.contains);
+      final isSplitParent =
+          splitTrunkNodes != null && pIds.any(splitTrunkNodes!.contains);
       final branchColor = branchColors[laneIdx % branchColors.length];
       final mainBranchPaint = Paint()
         ..color = branchColor.withValues(alpha: 0.88)
@@ -1757,7 +1758,7 @@ class _FamilyLinesPainter extends CustomPainter {
   bool shouldRepaint(covariant _FamilyLinesPainter oldDelegate) {
     return oldDelegate.members != members ||
         oldDelegate.nodeRects.length != nodeRects.length ||
-        oldDelegate.splitTrunkNodes.length != splitTrunkNodes.length ||
+        oldDelegate.splitTrunkNodes?.length != splitTrunkNodes?.length ||
         oldDelegate.color != color;
   }
 }
