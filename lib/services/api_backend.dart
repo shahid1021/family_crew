@@ -16,6 +16,8 @@ class ApiBackend {
   static final ApiBackend instance = ApiBackend._();
   static const String _profileIdKey = 'family_crew_profile_id';
   static const String _localProfileKey = 'family_crew_local_profile';
+  static const String _cachedMembersKey = 'family_crew_cached_members';
+  static const String _cachedEventsKey = 'family_crew_cached_events';
 
   String _baseUrl = '';
   String? _profileId;
@@ -90,6 +92,52 @@ class ApiBackend {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_profileIdKey);
     await prefs.remove(_localProfileKey);
+    await prefs.remove(_cachedMembersKey);
+    await prefs.remove(_cachedEventsKey);
+  }
+
+  Future<void> saveCachedMembers(List<FamilyMember> members) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _cachedMembersKey,
+      jsonEncode(members.map((m) => m.toJson()).toList()),
+    );
+  }
+
+  Future<List<FamilyMember>> loadCachedMembers() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_cachedMembersKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final rows = jsonDecode(raw) as List<dynamic>;
+      return rows
+          .map((row) => FamilyMember.fromJson(row as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCachedEvents(List<EventItem> events) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _cachedEventsKey,
+      jsonEncode(events.map((e) => e.toJson()).toList()),
+    );
+  }
+
+  Future<List<EventItem>> loadCachedEvents() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_cachedEventsKey);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final rows = jsonDecode(raw) as List<dynamic>;
+      return rows
+          .map((row) => EventItem.fromJson(row as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
   }
 
   Future<UserProfile?> loadUserProfile() async {
@@ -150,7 +198,9 @@ class ApiBackend {
 
   Future<List<FamilyMember>> loadMembers() async {
     final ownerId = _profileId;
-    if (!_isAvailable || ownerId == null || ownerId.isEmpty) return [];
+    if (!_isAvailable || ownerId == null || ownerId.isEmpty) {
+      return loadCachedMembers();
+    }
 
     final response = await http
         .get(_uri('/api/members/', {'owner_id': ownerId}))
@@ -158,9 +208,11 @@ class ApiBackend {
     _ensureOk(response);
 
     final rows = jsonDecode(response.body) as List<dynamic>;
-    return rows
+    final members = rows
         .map((row) => _memberFromRow(row as Map<String, dynamic>))
         .toList();
+    await saveCachedMembers(members);
+    return members;
   }
 
   Future<void> saveMember(FamilyMember member) async {
@@ -199,7 +251,9 @@ class ApiBackend {
 
   Future<List<EventItem>> loadEvents() async {
     final ownerId = _profileId;
-    if (!_isAvailable || ownerId == null || ownerId.isEmpty) return [];
+    if (!_isAvailable || ownerId == null || ownerId.isEmpty) {
+      return loadCachedEvents();
+    }
 
     final response = await http
         .get(_uri('/api/events/', {'owner_id': ownerId}))
@@ -207,9 +261,11 @@ class ApiBackend {
     _ensureOk(response);
 
     final rows = jsonDecode(response.body) as List<dynamic>;
-    return rows
+    final events = rows
         .map((row) => _eventFromRow(row as Map<String, dynamic>))
         .toList();
+    await saveCachedEvents(events);
+    return events;
   }
 
   Future<void> saveEvent(EventItem event) async {

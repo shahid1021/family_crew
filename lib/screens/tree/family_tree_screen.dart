@@ -854,13 +854,10 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
   }
 
   bool _isCurrentUserNode(FamilyMember member, String? currentUserName) {
-    if (member.relationship.trim().toLowerCase() == 'me') return true;
-    if (currentUserName != null &&
-        currentUserName.isNotEmpty &&
-        member.fullName.trim().toLowerCase() == currentUserName) {
-      return true;
+    if (currentUserName != null && currentUserName.isNotEmpty) {
+      return member.fullName.trim().toLowerCase() == currentUserName;
     }
-    return false;
+    return member.relationship.trim().toLowerCase() == 'me';
   }
 
   Widget _buildTopSlotBubble({
@@ -914,9 +911,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     bool isMe = false,
   }) {
     final hasAvatar = member.avatarUrl.trim().isNotEmpty;
-    final relationText = isMe && member.relationship.toLowerCase() != 'me'
-        ? '${member.relationship} (Me)'
-        : member.relationship;
+    final relationText = isMe ? '${member.relationship} (You)' : member.relationship;
 
     return InkWell(
       onTap: () {

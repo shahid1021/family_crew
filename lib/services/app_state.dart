@@ -107,6 +107,9 @@ class AppState extends ChangeNotifier {
 
       final profile = await _backend.loadUserProfile();
       if (profile == null) {
+        _members = [];
+        _events = [];
+        _photos = [];
         notifyListeners();
         return;
       }
@@ -115,10 +118,17 @@ class AppState extends ChangeNotifier {
         _members = await _backend.loadMembers();
         _events = await _backend.loadEvents();
         _photos = await _backend.loadPhotos();
+      } else {
+        // Offline fallback: show the REAL cached family data instead of fake demo data.
+        _members = await _backend.loadCachedMembers();
+        _events = await _backend.loadCachedEvents();
       }
       notifyListeners();
     } catch (error) {
       debugPrint('Failed to load state from backend: $error');
+      _members = await _backend.loadCachedMembers();
+      _events = await _backend.loadCachedEvents();
+      notifyListeners();
     }
   }
 
@@ -340,142 +350,7 @@ class AppState extends ChangeNotifier {
   }
 
   void _initDefaultData() {
-    _members = [
-      FamilyMember(
-        id: 'mem_ibrahim',
-        fullName: 'Ibrahim',
-        relationship: 'Grandfather',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(1948, 4, 18),
-        phoneNumber: '+1 555-0101',
-        generation: -1,
-        spouseId: 'mem_fathima',
-        avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500',
-          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500',
-        ],
-      ),
-      FamilyMember(
-        id: 'mem_fathima',
-        fullName: 'Fathima',
-        relationship: 'Grandmother',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(1952, 9, 22),
-        phoneNumber: '+1 555-0102',
-        generation: -1,
-        spouseId: 'mem_ibrahim',
-        avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500',
-        ],
-      ),
-      FamilyMember(
-        id: 'mem_abdul',
-        fullName: 'Abdul Kareem',
-        relationship: 'Father',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(1972, 8, 14),
-        phoneNumber: '+1 555-0103',
-        generation: 0,
-        parentIds: ['mem_ibrahim', 'mem_fathima'],
-        spouseId: 'mem_asma',
-        avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500',
-          'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=500',
-        ],
-      ),
-      FamilyMember(
-        id: 'mem_asma',
-        fullName: 'Asma',
-        relationship: 'Mother',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(1976, 11, 12),
-        phoneNumber: '+1 555-0104',
-        generation: 0,
-        spouseId: 'mem_abdul',
-        avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500',
-        ],
-      ),
-      FamilyMember(
-        id: 'mem_rashid',
-        fullName: 'Rashid',
-        relationship: 'Brother',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(1999, 3, 29),
-        phoneNumber: '+1 555-0105',
-        generation: 1,
-        parentIds: ['mem_abdul', 'mem_asma'],
-        avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500',
-        ],
-      ),
-      FamilyMember(
-        id: 'mem_vrishitha',
-        fullName: 'Vrishitha',
-        relationship: 'Me',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(2001, 5, 14),
-        phoneNumber: '+1 555-0106',
-        generation: 1,
-        parentIds: ['mem_abdul', 'mem_asma'],
-        avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500',
-        ],
-      ),
-      FamilyMember(
-        id: 'mem_amina',
-        fullName: 'Amina',
-        relationship: 'Sister',
-        category: MemberCategory.family,
-        dateOfBirth: DateTime(2005, 10, 5),
-        phoneNumber: '+1 555-0107',
-        generation: 1,
-        parentIds: ['mem_abdul', 'mem_asma'],
-        avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150',
-        photos: [
-          'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500',
-        ],
-      ),
-    ];
-
-    _events = [
-      EventItem(
-        id: 'evt_1',
-        title: "Amma's Birthday",
-        subtitle: 'Nov 12, 2026',
-        date: DateTime(2026, 11, 12),
-        type: EventType.birthday,
-        memberId: 'mem_asma',
-      ),
-      EventItem(
-        id: 'evt_2',
-        title: "Parents Anniversary",
-        subtitle: 'Nov 25, 2026',
-        date: DateTime(2026, 11, 25),
-        type: EventType.anniversary,
-        memberId: 'mem_abdul',
-      ),
-      EventItem(
-        id: 'evt_3',
-        title: "Grandpa Ibrahim's Birthday",
-        subtitle: 'Apr 18, 2027',
-        date: DateTime(2027, 4, 18),
-        type: EventType.birthday,
-        memberId: 'mem_ibrahim',
-      ),
-      EventItem(
-        id: 'evt_4',
-        title: "Family Winter Reunion",
-        subtitle: 'Dec 24, 2026',
-        date: DateTime(2026, 12, 24),
-        type: EventType.other,
-      ),
-    ];
+    _members = [];
+    _events = [];
   }
 }

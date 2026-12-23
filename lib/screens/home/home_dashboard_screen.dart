@@ -554,12 +554,12 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Full Name: ${user?.fullName ?? "Vrishitha"}',
+            Text('Full Name: ${user?.fullName ?? "User"}',
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            Text('Date of Birth: ${user != null ? "${user.dateOfBirth.day}/${user.dateOfBirth.month}/${user.dateOfBirth.year}" : "14/5/2001"}'),
+            Text('Date of Birth: ${user != null ? "${user.dateOfBirth.day}/${user.dateOfBirth.month}/${user.dateOfBirth.year}" : "-"}'),
             const SizedBox(height: 8),
-            Text('Age: ${user?.age ?? 25} years old'),
+            Text('Age: ${user != null ? "${user.age} years old" : "-"}'),
             const SizedBox(height: 8),
             Text('Role: ${user?.role ?? "Member"}'),
             if (user != null && user.familyCode.isNotEmpty) ...[
