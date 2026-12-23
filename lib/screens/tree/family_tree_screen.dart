@@ -21,7 +21,9 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
   static const double _spouseGap = 24;
   static const double _unitGap = 24;
   static const double _tierGap = 76;
-  static const double _canvasPadding = 28;
+  static const double _canvasSidePad = 68;
+  static const double _canopyTopPad = 76;
+  static const double _trunkBottomPad = 152;
 
   final TransformationController _transController = TransformationController();
 
@@ -645,8 +647,9 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     }
 
     final double treeSpanWidth = math.max(totalRootWidth, maxOrphanRowWidth);
-    final double canvasWidth = math.max(treeSpanWidth + _canvasPadding * 2, 340);
-    final double canvasHeight = _canvasPadding * 2 +
+    final double canvasWidth = math.max(treeSpanWidth + _canvasSidePad * 2, 420);
+    final double canvasHeight = _canopyTopPad +
+        _trunkBottomPad +
         sortedTiers.length * _nodeHeight +
         math.max(0, sortedTiers.length - 1) * _tierGap;
 
@@ -656,7 +659,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
 
     void placeUnit(_TreeUnit unit, double startX) {
       final tierIdx = tierIndexByGen[unit.tier] ?? 0;
-      final y = _canvasPadding + tierIdx * (_nodeHeight + _tierGap);
+      final y = _canopyTopPad + tierIdx * (_nodeHeight + _tierGap);
       final ownX = startX + (unit.subtreeWidth - unit.ownWidth) / 2;
 
       if (unit.members.length == 2) {
@@ -730,7 +733,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
 
     // Place empty top bubble slots if Admin is setting up top 2 bubbles.
     if (emptyTopSlots > 0) {
-      const topY = _canvasPadding;
+      const topY = _canopyTopPad;
       final firstTopId = topMembers.isNotEmpty ? topMembers.first.id : null;
       for (int s = 0; s < emptyTopSlots; s++) {
         final slotRect = Rect.fromLTWH(
@@ -760,7 +763,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     // Place any unlinked lower-tier members without ever overlapping existing cards on that row.
     for (final entry in unlinkedLowerUnitsByTier.entries) {
       final tierIdx = tierIndexByGen[entry.key] ?? 0;
-      final rowY = _canvasPadding + tierIdx * (_nodeHeight + _tierGap);
+      final rowY = _canopyTopPad + tierIdx * (_nodeHeight + _tierGap);
       final list = entry.value;
 
       double rowW = 0;
@@ -793,36 +796,61 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     if (nodeRects.isNotEmpty) {
       final maxNodeRight =
           nodeRects.values.map((r) => r.right).reduce(math.max);
-      finalCanvasWidth = math.max(finalCanvasWidth, maxNodeRight + _canvasPadding);
+      finalCanvasWidth =
+          math.max(finalCanvasWidth, maxNodeRight + _canvasSidePad);
     }
 
-    return InteractiveViewer(
-      transformationController: _transController,
-      boundaryMargin: EdgeInsets.zero,
-      minScale: 1.0,
-      maxScale: 4.0,
-      child: SizedBox.expand(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.center,
-            child: SizedBox(
-              width: finalCanvasWidth,
-              height: canvasHeight,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _FamilyLinesPainter(
-                        members: members,
-                        nodeRects: nodeRects,
-                        color: AppTheme.primaryLight,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFEDF6FF),
+            Color(0xFFF6FBEF),
+            Color(0xFFE0F1DC),
+          ],
+          stops: [0.0, 0.58, 1.0],
+        ),
+      ),
+      child: InteractiveViewer(
+        transformationController: _transController,
+        boundaryMargin: EdgeInsets.zero,
+        minScale: 1.0,
+        maxScale: 4.0,
+        child: SizedBox.expand(
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: finalCanvasWidth,
+                height: canvasHeight,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _OrganicTreePainter(
+                          nodeRects: nodeRects,
+                          canopyTopPad: _canopyTopPad,
+                          trunkBottomPad: _trunkBottomPad,
+                        ),
                       ),
                     ),
-                  ),
-                  ...positionedWidgets,
-                ],
+                    Positioned.fill(
+                      child: CustomPaint(
+                        painter: _FamilyLinesPainter(
+                          members: members,
+                          nodeRects: nodeRects,
+                          color: const Color(0xFF6D4C41),
+                        ),
+                      ),
+                    ),
+                    ...positionedWidgets,
+                  ],
+                ),
               ),
             ),
           ),
@@ -866,40 +894,66 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppTheme.softLavender.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppTheme.primaryPurple.withValues(alpha: 0.5),
-            width: 1.5,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircleAvatar(
-              radius: 22,
-              backgroundColor: Colors.white,
-              child: Icon(Icons.add, color: AppTheme.primaryPurple),
+      borderRadius: BorderRadius.circular(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.92),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: const Color(0xFF5D9959),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF2E5A2B).withValues(alpha: 0.14),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.primaryDark,
+            child: const Icon(
+              Icons.add_rounded,
+              color: Color(0xFF3E7A3A),
+              size: 28,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.92),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFF81B677).withValues(alpha: 0.6),
               ),
             ),
-            const Text(
-              'Tap to add',
-              style: TextStyle(fontSize: 10, color: AppTheme.textGray),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2E5A2B),
+                  ),
+                ),
+                const Text(
+                  'Tap to add',
+                  style: TextStyle(fontSize: 9, color: AppTheme.textGray),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -911,7 +965,11 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     bool isMe = false,
   }) {
     final hasAvatar = member.avatarUrl.trim().isNotEmpty;
-    final relationText = isMe ? '${member.relationship} (You)' : member.relationship;
+    final relationText =
+        isMe ? '${member.relationship} (You)' : member.relationship;
+
+    final ringColor =
+        isMe ? AppTheme.primaryPurple : const Color(0xFF66A65D);
 
     return InkWell(
       onTap: () {
@@ -922,92 +980,149 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(16),
-      child: Stack(
-        children: [
-          Container(
-            width: _nodeWidth,
-            height: _nodeHeight,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isMe ? AppTheme.primaryPurple : AppTheme.borderLight,
-                width: isMe ? 2 : 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: isMe
-                      ? AppTheme.primaryPurple.withValues(alpha: 0.18)
-                      : AppTheme.primaryPurple.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Column(
+      borderRadius: BorderRadius.circular(24),
+      child: SizedBox(
+        width: _nodeWidth,
+        height: _nodeHeight,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  radius: 23,
-                  backgroundColor: AppTheme.softLavender,
-                  backgroundImage:
-                      hasAvatar ? NetworkImage(member.avatarUrl) : null,
-                  onBackgroundImageError: hasAvatar ? (_, __) {} : null,
-                  child: !hasAvatar
-                      ? const Icon(Icons.person, color: AppTheme.primaryPurple)
-                      : null,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  member.fullName,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textDark,
+                // Circular leaf-framed portrait bubble
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                    border: Border.all(
+                      color: ringColor,
+                      width: isMe ? 2.8 : 2.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: isMe
+                            ? AppTheme.primaryPurple.withValues(alpha: 0.30)
+                            : const Color(0xFF2E522B).withValues(alpha: 0.18),
+                        blurRadius: isMe ? 12 : 8,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: 26,
+                    backgroundColor: isMe
+                        ? AppTheme.softLavender
+                        : const Color(0xFFEAF5E6),
+                    backgroundImage:
+                        hasAvatar ? NetworkImage(member.avatarUrl) : null,
+                    onBackgroundImageError: hasAvatar ? (_, __) {} : null,
+                    child: !hasAvatar
+                        ? Icon(
+                            Icons.person_rounded,
+                            size: 28,
+                            color: isMe
+                                ? AppTheme.primaryPurple
+                                : const Color(0xFF4F8748),
+                          )
+                        : null,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  relationText,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isMe ? AppTheme.primaryPurple : AppTheme.textGray,
-                    fontWeight: isMe ? FontWeight.bold : FontWeight.normal,
+                const SizedBox(height: 5),
+                // Compact rounded name & relation pill
+                Container(
+                  constraints: const BoxConstraints(maxWidth: _nodeWidth - 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isMe
+                        ? const Color(0xFFF6F2FF)
+                        : Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isMe
+                          ? AppTheme.primaryPurple.withValues(alpha: 0.7)
+                          : const Color(0xFFB5D6AD),
+                      width: isMe ? 1.4 : 1.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.06),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        member.fullName,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textDark,
+                          height: 1.15,
+                        ),
+                      ),
+                      Text(
+                        relationText,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          height: 1.15,
+                          color: isMe
+                              ? AppTheme.primaryPurple
+                              : const Color(0xFF536851),
+                          fontWeight:
+                              isMe ? FontWeight.bold : FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          if (isAdmin)
-            Positioned(
-              top: 4,
-              right: 4,
-              child: InkWell(
-                onTap: () => _showConnectLinesDialog(member, allMembers),
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: AppTheme.softLavender,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.link_rounded,
-                    size: 13,
-                    color: AppTheme.primaryPurple,
+            if (isAdmin)
+              Positioned(
+                top: 2,
+                right: 12,
+                child: InkWell(
+                  onTap: () => _showConnectLinesDialog(member, allMembers),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppTheme.primaryPurple.withValues(alpha: 0.45),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.link_rounded,
+                      size: 12,
+                      color: AppTheme.primaryPurple,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1027,6 +1142,310 @@ class _TreeUnit {
   });
 }
 
+class _OrganicTreePainter extends CustomPainter {
+  final Map<String, Rect> nodeRects;
+  final double canopyTopPad;
+  final double trunkBottomPad;
+
+  const _OrganicTreePainter({
+    required this.nodeRects,
+    required this.canopyTopPad,
+    required this.trunkBottomPad,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centerX = size.width / 2;
+    final groundY = size.height - 28;
+
+    // 1. Compute canopy bounds around all nodes (or fallback center area).
+    double minX = centerX - 150;
+    double maxX = centerX + 150;
+    double minY = canopyTopPad;
+    double maxY = size.height - trunkBottomPad;
+
+    if (nodeRects.isNotEmpty) {
+      minX = nodeRects.values.map((r) => r.left).reduce(math.min);
+      maxX = nodeRects.values.map((r) => r.right).reduce(math.max);
+      minY = nodeRects.values.map((r) => r.top).reduce(math.min);
+      maxY = nodeRects.values.map((r) => r.bottom).reduce(math.max);
+    }
+
+    final canopyCenterX = (minX + maxX) / 2;
+    final canopyCenterY = (minY + maxY) / 2 - 6;
+    final spanW = math.max(maxX - minX, 240.0);
+    final spanH = math.max(maxY - minY, 180.0);
+    final rx = spanW * 0.56 + 44;
+    final ry = spanH * 0.55 + 48;
+
+    // 2. Sculpted wooden trunk & roots rising up from the grassy hill.
+    final trunkTopY = canopyCenterY + ry * 0.08;
+    final trunkBaseHalfW = math.min(math.max(spanW * 0.065, 34.0), 66.0);
+    final trunkTopHalfW = trunkBaseHalfW * 0.34;
+
+    final trunkPath = Path()
+      // Left root curve
+      ..moveTo(canopyCenterX - trunkBaseHalfW * 2.1, groundY + 10)
+      ..quadraticBezierTo(
+        canopyCenterX - trunkBaseHalfW * 1.15,
+        groundY - 12,
+        canopyCenterX - trunkBaseHalfW,
+        groundY - 46,
+      )
+      // Left trunk taper
+      ..cubicTo(
+        canopyCenterX - trunkBaseHalfW * 0.72,
+        maxY + 26,
+        canopyCenterX - trunkTopHalfW * 1.2,
+        maxY - 40,
+        canopyCenterX - trunkTopHalfW,
+        trunkTopY,
+      )
+      // Top inside canopy fork
+      ..lineTo(canopyCenterX + trunkTopHalfW, trunkTopY)
+      // Right trunk taper
+      ..cubicTo(
+        canopyCenterX + trunkTopHalfW * 1.2,
+        maxY - 40,
+        canopyCenterX + trunkBaseHalfW * 0.72,
+        maxY + 26,
+        canopyCenterX + trunkBaseHalfW,
+        groundY - 46,
+      )
+      // Right root curve
+      ..quadraticBezierTo(
+        canopyCenterX + trunkBaseHalfW * 1.15,
+        groundY - 12,
+        canopyCenterX + trunkBaseHalfW * 2.1,
+        groundY + 10,
+      )
+      ..close();
+
+    final trunkPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: const [
+          Color(0xFF6B472E),
+          Color(0xFF8C623F),
+          Color(0xFF9F7550),
+          Color(0xFF6E4B32),
+        ],
+        stops: const [0.0, 0.35, 0.62, 1.0],
+      ).createShader(
+        Rect.fromLTRB(
+          canopyCenterX - trunkBaseHalfW * 2.2,
+          trunkTopY,
+          canopyCenterX + trunkBaseHalfW * 2.2,
+          groundY + 10,
+        ),
+      );
+
+    canvas.drawPath(trunkPath, trunkPaint);
+
+    // Subtle spreading limb silhouettes entering the canopy
+    final limbPaint = Paint()
+      ..color = const Color(0xFF7D5636).withValues(alpha: 0.75)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    limbPaint.strokeWidth = math.max(10.0, trunkTopHalfW * 0.75);
+    final leftLimb = Path()
+      ..moveTo(canopyCenterX - trunkTopHalfW * 0.35, maxY + 8)
+      ..quadraticBezierTo(
+        canopyCenterX - spanW * 0.16,
+        canopyCenterY + ry * 0.28,
+        canopyCenterX - spanW * 0.34,
+        canopyCenterY + ry * 0.05,
+      );
+    final rightLimb = Path()
+      ..moveTo(canopyCenterX + trunkTopHalfW * 0.35, maxY + 8)
+      ..quadraticBezierTo(
+        canopyCenterX + spanW * 0.16,
+        canopyCenterY + ry * 0.28,
+        canopyCenterX + spanW * 0.34,
+        canopyCenterY + ry * 0.05,
+      );
+    canvas.drawPath(leftLimb, limbPaint);
+    canvas.drawPath(rightLimb, limbPaint);
+
+    // Bark texture lines
+    final barkPaint = Paint()
+      ..color = const Color(0xFF4E3320).withValues(alpha: 0.28)
+      ..strokeWidth = 2.0
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    for (final factor in [-0.45, -0.1, 0.28]) {
+      final bx = canopyCenterX + trunkBaseHalfW * factor;
+      final barkPath = Path()
+        ..moveTo(bx, groundY - 6)
+        ..quadraticBezierTo(
+          bx + (factor * 8),
+          (groundY + maxY) / 2,
+          canopyCenterX + trunkTopHalfW * factor * 0.8,
+          maxY + 10,
+        );
+      canvas.drawPath(barkPath, barkPaint);
+    }
+
+    // 3. Soft lush leaf canopy behind all members (3 layered botanical tones).
+    _drawCanopyLayer(
+      canvas,
+      center: Offset(canopyCenterX, canopyCenterY + 6),
+      rx: rx * 1.03,
+      ry: ry * 1.02,
+      color: const Color(0xFF7CB06C).withValues(alpha: 0.42),
+      lobeCount: 16,
+    );
+    _drawCanopyLayer(
+      canvas,
+      center: Offset(canopyCenterX, canopyCenterY),
+      rx: rx * 0.96,
+      ry: ry * 0.95,
+      color: const Color(0xFF9ED082).withValues(alpha: 0.48),
+      lobeCount: 14,
+      phaseOffset: 0.22,
+    );
+    _drawCanopyLayer(
+      canvas,
+      center: Offset(canopyCenterX - rx * 0.06, canopyCenterY - ry * 0.08),
+      rx: rx * 0.80,
+      ry: ry * 0.78,
+      color: const Color(0xFFC8E7A6).withValues(alpha: 0.45),
+      lobeCount: 12,
+      phaseOffset: 0.5,
+    );
+
+    // Individual soft leafy tufts framing the outer crown
+    final tuftPaint = Paint()
+      ..color = const Color(0xFF6FA75E).withValues(alpha: 0.35)
+      ..style = PaintingStyle.fill;
+
+    for (int i = 0; i < 12; i++) {
+      final angle = -math.pi + (i / 11) * math.pi;
+      final lx = canopyCenterX + math.cos(angle) * (rx * 0.98);
+      final ly = canopyCenterY + math.sin(angle) * (ry * 0.94);
+      _drawLeaf(canvas, Offset(lx, ly), 16, angle + 0.35, tuftPaint);
+    }
+
+    // Subtle floating leaf accents
+    final accentLeafPaint = Paint()
+      ..color = const Color(0xFF7BB868).withValues(alpha: 0.55)
+      ..style = PaintingStyle.fill;
+    _drawLeaf(
+      canvas,
+      Offset(canopyCenterX - rx * 0.72, groundY - 56),
+      10,
+      -0.6,
+      accentLeafPaint,
+    );
+    _drawLeaf(
+      canvas,
+      Offset(canopyCenterX + rx * 0.68, groundY - 72),
+      11,
+      0.5,
+      accentLeafPaint,
+    );
+
+    // 4. Layered grassy meadow hills at the base
+    final backHill = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, groundY + 4)
+      ..quadraticBezierTo(size.width * 0.25, groundY - 24, size.width * 0.5, groundY - 8)
+      ..quadraticBezierTo(size.width * 0.78, groundY - 26, size.width, groundY + 2)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+      backHill,
+      Paint()..color = const Color(0xFF9AC981).withValues(alpha: 0.65),
+    );
+
+    final frontHill = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(0, groundY + 12)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        groundY - 14,
+        size.width,
+        groundY + 12,
+      )
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+      frontHill,
+      Paint()..color = const Color(0xFF7BB567).withValues(alpha: 0.75),
+    );
+
+    // Ground contact shadow right beneath trunk roots
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(canopyCenterX, groundY + 8),
+        width: trunkBaseHalfW * 4.5,
+        height: 18,
+      ),
+      Paint()..color = const Color(0xFF3E6833).withValues(alpha: 0.22),
+    );
+  }
+
+  void _drawCanopyLayer(
+    Canvas canvas, {
+    required Offset center,
+    required double rx,
+    required double ry,
+    required Color color,
+    required int lobeCount,
+    double phaseOffset = 0,
+  }) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    // Base soft ellipse filling interior cleanly.
+    canvas.drawOval(
+      Rect.fromCenter(center: center, width: rx * 1.72, height: ry * 1.66),
+      paint,
+    );
+
+    // Scalloped cloud puffs around the perimeter for a lush tree silhouette.
+    for (int i = 0; i < lobeCount; i++) {
+      final angle = (i / lobeCount) * math.pi * 2 + phaseOffset;
+      final wobble = (i.isEven ? 1.0 : 0.90);
+      final px = center.dx + math.cos(angle) * rx * 0.74 * wobble;
+      final py = center.dy + math.sin(angle) * ry * 0.72 * wobble;
+      final puffR = math.min(rx, ry) * (i.isEven ? 0.34 : 0.29);
+      canvas.drawCircle(Offset(px, py), puffR, paint);
+    }
+  }
+
+  void _drawLeaf(
+    Canvas canvas,
+    Offset center,
+    double length,
+    double angle,
+    Paint paint,
+  ) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(angle);
+    final w = length * 0.45;
+    final path = Path()
+      ..moveTo(-length / 2, 0)
+      ..quadraticBezierTo(0, -w, length / 2, 0)
+      ..quadraticBezierTo(0, w, -length / 2, 0)
+      ..close();
+    canvas.drawPath(path, paint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _OrganicTreePainter oldDelegate) {
+    return oldDelegate.nodeRects.length != nodeRects.length ||
+        oldDelegate.canopyTopPad != canopyTopPad ||
+        oldDelegate.trunkBottomPad != trunkBottomPad;
+  }
+}
+
 class _FamilyLinesPainter extends CustomPainter {
   final List<FamilyMember> members;
   final Map<String, Rect> nodeRects;
@@ -1041,14 +1460,14 @@ class _FamilyLinesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final spousePaint = Paint()
-      ..color = color
-      ..strokeWidth = 2.4
+      ..color = const Color(0xFF7D5A44)
+      ..strokeWidth = 2.6
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
     final drawnSpousePairs = <String>{};
 
-    // 1. Draw spouse lines.
+    // 1. Draw gently curved vine connectors between spouses with a blossom dot.
     for (final m in members) {
       final sid = m.spouseId;
       if (sid == null || sid.isEmpty) continue;
@@ -1062,15 +1481,33 @@ class _FamilyLinesPainter extends CustomPainter {
 
       final left = r1.left < r2.left ? r1 : r2;
       final right = r1.left < r2.left ? r2 : r1;
-      final y = (left.center.dy + right.center.dy) / 2;
-      canvas.drawLine(
-        Offset(left.right, y),
-        Offset(right.left, y),
-        spousePaint,
+      final y = left.top + 32;
+      final startX = left.center.dx + 28;
+      final endX = right.center.dx - 28;
+      final midX = (startX + endX) / 2;
+
+      final vine = Path()
+        ..moveTo(startX, y)
+        ..quadraticBezierTo(midX, y + 6, endX, y);
+      canvas.drawPath(vine, spousePaint);
+
+      // Small decorative blossom/heart node between spouses.
+      canvas.drawCircle(
+        Offset(midX, y + 3),
+        5.5,
+        Paint()..color = const Color(0xFFE57399),
+      );
+      canvas.drawCircle(
+        Offset(midX, y + 3),
+        5.5,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4,
       );
     }
 
-    // 2. Group children by their exact parent set so each couple draws one clean branch tree.
+    // 2. Group children by their exact parent set and draw organic Bézier branches.
     final childrenByParentKey = <String, List<FamilyMember>>{};
     final parentIdsByKey = <String, List<String>>{};
 
@@ -1086,11 +1523,11 @@ class _FamilyLinesPainter extends CustomPainter {
       parentIdsByKey[key] = validParents;
     }
 
-    final laneColors = [
-      color,
-      AppTheme.primaryPurple.withValues(alpha: 0.75),
-      const Color(0xFF4DB6AC),
-      const Color(0xFF7986CB),
+    final branchColors = [
+      const Color(0xFF7B5439), // warm wood
+      const Color(0xFF4A7C59), // forest sage
+      const Color(0xFF6B5B8E), // plum bark
+      const Color(0xFF3E7A7C), // deep botanical teal
     ];
 
     int laneIdx = 0;
@@ -1106,48 +1543,79 @@ class _FamilyLinesPainter extends CustomPainter {
         final p1 = parentRects[0];
         final p2 = parentRects[1];
         startX = (p1.center.dx + p2.center.dx) / 2;
-        startY = (p1.center.dy + p2.center.dy) / 2;
+        startY = math.max(p1.top + 35, (p1.bottom + p2.bottom) / 2 - 4);
       } else {
         startX = parentRects[0].center.dx;
-        startY = parentRects[0].bottom;
+        startY = parentRects[0].bottom - 4;
       }
 
-      final kidRects = kids.map((k) => nodeRects[k.id]!).toList();
-      final minChildX = kidRects.map((r) => r.center.dx).reduce(math.min);
-      final maxChildX = kidRects.map((r) => r.center.dx).reduce(math.max);
-      final minChildTop = kidRects.map((r) => r.top).reduce(math.min);
-
-      // Give each parent group its own vertical lane offset so lines never merge.
-      final laneOffset = (laneIdx % 3) * 8.0;
-      final branchY = minChildTop - 18 - laneOffset;
-
-      final branchPaint = Paint()
-        ..color = laneColors[laneIdx % laneColors.length]
-        ..strokeWidth = 2.2
+      final branchColor = branchColors[laneIdx % branchColors.length];
+      final mainBranchPaint = Paint()
+        ..color = branchColor.withValues(alpha: 0.88)
+        ..strokeWidth = 3.0
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
 
-      // Vertical trunk from parents to branch bar.
-      canvas.drawLine(Offset(startX, startY), Offset(startX, branchY), branchPaint);
+      final leafBudPaint = Paint()
+        ..color = const Color(0xFF6DA85E).withValues(alpha: 0.82)
+        ..style = PaintingStyle.fill;
 
-      // Horizontal bar across this couple's own children (and parent trunk X if outside).
-      final barLeft = math.min(startX, minChildX);
-      final barRight = math.max(startX, maxChildX);
-      if ((barRight - barLeft).abs() > 0.5) {
-        canvas.drawLine(Offset(barLeft, branchY), Offset(barRight, branchY), branchPaint);
+      for (final kid in kids) {
+        final kr = nodeRects[kid.id]!;
+        final endX = kr.center.dx;
+        final endY = kr.top + 4;
+        final midY = startY + (endY - startY) * 0.52;
+
+        final path = Path()
+          ..moveTo(startX, startY)
+          ..cubicTo(
+            startX,
+            midY,
+            endX,
+            midY - 8,
+            endX,
+            endY,
+          );
+        canvas.drawPath(path, mainBranchPaint);
+
+        // Small sprouted leaf bud along wider branches for a tree feel.
+        final dx = endX - startX;
+        if (dx.abs() > 48) {
+          final budX = startX + dx * 0.45;
+          final budY = midY - 4;
+          final angle = dx > 0 ? -0.5 : 0.5;
+          _drawTinyLeaf(canvas, Offset(budX, budY), 9, angle, leafBudPaint);
+        }
       }
 
-      // Vertical drop to each child.
-      for (final kr in kidRects) {
-        canvas.drawLine(
-          Offset(kr.center.dx, branchY),
-          Offset(kr.center.dx, kr.top),
-          branchPaint,
-        );
-      }
+      // Small knot circle at the branch origin point.
+      canvas.drawCircle(
+        Offset(startX, startY),
+        4.0,
+        Paint()..color = branchColor,
+      );
 
       laneIdx++;
     }
+  }
+
+  void _drawTinyLeaf(
+    Canvas canvas,
+    Offset center,
+    double length,
+    double angle,
+    Paint paint,
+  ) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(angle);
+    final path = Path()
+      ..moveTo(-length / 2, 0)
+      ..quadraticBezierTo(0, -length * 0.48, length / 2, 0)
+      ..quadraticBezierTo(0, length * 0.48, -length / 2, 0)
+      ..close();
+    canvas.drawPath(path, paint);
+    canvas.restore();
   }
 
   @override
