@@ -190,12 +190,17 @@ def members_view(request):
     existing = FamilyMember.objects.filter(id=member_id, owner=owner).first()
 
     if existing:
-        serializer = FamilyMemberSerializer(existing, data=request.data, partial=True)
+        data = request.data.copy()
+        data.pop("id", None)
+        data.pop("owner_id", None)
+        serializer = FamilyMemberSerializer(existing, data=data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save(owner=owner)
         return Response(serializer.data)
 
-    serializer = FamilyMemberSerializer(data=request.data)
+    data = request.data.copy()
+    data.pop("owner_id", None)
+    serializer = FamilyMemberSerializer(data=data)
     serializer.is_valid(raise_exception=True)
     serializer.save(owner=owner)
     return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -232,12 +237,17 @@ def events_view(request):
     existing = EventItem.objects.filter(id=event_id, owner=owner).first()
 
     if existing:
-        serializer = EventItemSerializer(existing, data=request.data, partial=True)
+        data = request.data.copy()
+        data.pop("id", None)
+        data.pop("owner_id", None)
+        serializer = EventItemSerializer(existing, data=data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save(owner=owner)
         return Response(serializer.data)
 
-    serializer = EventItemSerializer(data=request.data)
+    data = request.data.copy()
+    data.pop("owner_id", None)
+    serializer = EventItemSerializer(data=data)
     serializer.is_valid(raise_exception=True)
     serializer.save(owner=owner)
     return Response(serializer.data, status=status.HTTP_201_CREATED)

@@ -1,6 +1,8 @@
 import 'dart:typed_data';
-import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/family_member.dart';
 import '../../services/api_backend.dart';
@@ -112,16 +114,48 @@ class _AddMemberDialogState extends State<AddMemberDialog> {
   }
 
   Future<void> _pickAvatar() async {
-    final file = await FilePicker.pickFile(
-      dialogTitle: 'Select avatar photo',
-      type: FileType.image,
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 92,
     );
-    if (file == null) return;
-    final bytes = await file.readAsBytes();
+    if (picked == null) return;
+
+    Uint8List bytes;
+    String fileName = picked.name.isNotEmpty ? picked.name : 'avatar.jpg';
+
+    if (!kIsWeb) {
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: picked.path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        compressQuality: 88,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Profile Photo',
+            toolbarColor: AppTheme.primaryPurple,
+            toolbarWidgetColor: Colors.white,
+            activeControlsWidgetColor: AppTheme.primaryPurple,
+            cropStyle: CropStyle.circle,
+            lockAspectRatio: true,
+          ),
+          IOSUiSettings(
+            title: 'Crop Profile Photo',
+            cropStyle: CropStyle.circle,
+            aspectRatioLockEnabled: true,
+          ),
+        ],
+      );
+      if (cropped == null) return;
+      bytes = await cropped.readAsBytes();
+      fileName = fileName.contains('.') ? fileName : 'avatar.jpg';
+    } else {
+      bytes = await picked.readAsBytes();
+    }
+
     if (!mounted) return;
     setState(() {
       _pickedAvatarBytes = bytes;
-      _pickedAvatarFileName = file.name;
+      _pickedAvatarFileName = fileName;
     });
   }
 

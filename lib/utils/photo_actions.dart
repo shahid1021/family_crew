@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/family_member.dart';
@@ -42,10 +43,7 @@ Future<void> pickAndUploadMemberPhotos(
   required FamilyMember member,
   String caption = '',
 }) async {
-  final files = await FilePicker.pickFiles(
-    dialogTitle: 'Select photos for ${member.fullName}',
-    type: FileType.image,
-  );
+  final files = await ImagePicker().pickMultiImage(imageQuality: 90);
   if (files.isEmpty || !context.mounted) return;
 
   final messenger = ScaffoldMessenger.of(context);
@@ -64,7 +62,7 @@ Future<void> pickAndUploadMemberPhotos(
       await AppState().uploadPhotoAndSync(
         memberId: member.id,
         bytes: bytes,
-        fileName: file.name,
+        fileName: file.name.isNotEmpty ? file.name : 'photo.jpg',
         caption: caption.isNotEmpty
             ? caption
             : '${member.fullName.split(' ').first} Memory',
