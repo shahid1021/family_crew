@@ -16,14 +16,18 @@ class FamilyTreeScreen extends StatefulWidget {
 }
 
 class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
-  static const double _nodeWidth = 108;
-  static const double _nodeHeight = 114;
-  static const double _spouseGap = 24;
-  static const double _unitGap = 24;
-  static const double _tierGap = 76;
-  static const double _canvasSidePad = 68;
-  static const double _canopyTopPad = 76;
-  static const double _trunkBottomPad = 152;
+  static const double _nodeWidth = 84;
+  static const double _nodeHeight = 88;
+  static const double _spouseGap = 10;
+  static const double _unitGap = 18;
+  static const double _childGap = 8;
+  static const double _childRowGap = 14;
+  static const double _branchRowGap = 54;
+  static const double _centerTrunkGap = 38;
+  static const double _tierGap = 48;
+  static const double _canvasSidePad = 56;
+  static const double _canopyTopPad = 68;
+  static const double _trunkBottomPad = 148;
 
   final TransformationController _transController = TransformationController();
 
@@ -539,9 +543,6 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
     }
 
     final sortedTiers = generationMap.keys.toList()..sort();
-    final tierIndexByGen = {
-      for (int i = 0; i < sortedTiers.length; i++) sortedTiers[i]: i,
-    };
     final topTier = sortedTiers.isNotEmpty ? sortedTiers.first : -1;
     final topMembers = generationMap[topTier] ?? [];
 
@@ -597,27 +598,104 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
       }
     }
 
-    // 3. Compute subtree widths bottom-up.
-    double computeSubtreeWidth(_TreeUnit unit) {
+    // 3. Measure each unit's subtree compactly so wide families form a tall, balanced tree.
+    List<List<_TreeUnit>> buildChildRows(_TreeUnit unit) {
+      final kids = unit.children;
+      if (kids.isEmpty) return const [];
+
+      final allLeafSingles = kids.every(
+        (c) => c.children.isEmpty && c.members.length == 1,
+      );
+
+      // Wrap 3+ single children of a couple into compact rows of 2 (e.g. 2 + 1 triangle).
+      if (allLeafSingles && kids.length >= 3) {
+        final rows = <List<_TreeUnit>>[];
+        for (int i = 0; i < kids.length; i += 2) {
+          rows.add(kids.sublist(i, math.min(i + 2, kids.length)));
+        }
+        return rows;
+      }
+
+      // Split large branch groups (4+ child units) into 2 balanced canopy rows:
+      // fewer on top, more on bottom -> classic rounded oak tree silhouette.
+      if (kids.length >= 4) {
+        final topCount = kids.length ~/ 2;
+        return [
+          kids.sublist(0, topCount),
+          kids.sublist(topCount),
+        ];
+      }
+
+      return [kids];
+    }
+
+    double rowGapFor(_TreeUnit unit, List<_TreeUnit> row, bool isSplitRow) {
+      if (row.length <= 1) return 0;
+      if (isSplitRow && row.length == 2) return _centerTrunkGap;
+      final allLeafSingles =
+          row.every((c) => c.children.isEmpty && c.members.length == 1);
+      return allLeafSingles ? _childGap : _unitGap;
+    }
+
+    double rowWidthOf(List<_TreeUnit> row, double gap) {
+      double w = 0;
+      for (int i = 0; i < row.length; i++) {
+        w += row[i].subtreeWidth;
+        if (i < row.length - 1) w += gap;
+      }
+      return w;
+    }
+
+    double rowMaxHeightOf(List<_TreeUnit> row) {
+      double h = 0;
+      for (final c in row) {
+        h = math.max(h, c.subtreeHeight);
+      }
+      return h;
+    }
+
+    void measureSubtree(_TreeUnit unit) {
       if (unit.children.isEmpty) {
+        unit.childRows = const [];
         unit.subtreeWidth = unit.ownWidth;
-        return unit.subtreeWidth;
+        unit.subtreeHeight = _nodeHeight;
+        return;
       }
-      double childrenSum = 0;
-      for (int i = 0; i < unit.children.length; i++) {
-        childrenSum += computeSubtreeWidth(unit.children[i]);
-        if (i < unit.children.length - 1) childrenSum += _unitGap;
+
+      for (final child in unit.children) {
+        measureSubtree(child);
       }
-      unit.subtreeWidth = math.max(unit.ownWidth, childrenSum);
-      return unit.subtreeWidth;
+
+      final rows = buildChildRows(unit);
+      unit.childRows = rows;
+      final isSplitBranch = rows.length == 2 &&
+          !unit.children.every(
+            (c) => c.children.isEmpty && c.members.length == 1,
+          );
+      unit.isSplitBranch = isSplitBranch;
+
+      double maxRowW = 0;
+      double totalChildrenH = 0;
+      for (int r = 0; r < rows.length; r++) {
+        final row = rows[r];
+        final gap = rowGapFor(unit, row, isSplitBranch && r == 0);
+        maxRowW = math.max(maxRowW, rowWidthOf(row, gap));
+        totalChildrenH += rowMaxHeightOf(row);
+        if (r < rows.length - 1) {
+          totalChildrenH += isSplitBranch ? _branchRowGap : _childRowGap;
+        }
+      }
+
+      unit.subtreeWidth = math.max(unit.ownWidth, maxRowW);
+      unit.subtreeHeight = _nodeHeight + _tierGap + totalChildrenH;
     }
 
     for (final root in rootUnits) {
-      computeSubtreeWidth(root);
+      measureSubtree(root);
     }
     for (final tierList in unlinkedLowerUnitsByTier.values) {
       for (final orphan in tierList) {
-        computeSubtreeWidth(orphan);
+        measureSubtree(orphan);
       }
     }
 
@@ -626,40 +704,52 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
         (isAdmin && topMembers.length < 2) ? (2 - topMembers.length) : 0;
 
     double totalRootWidth = 0;
+    double maxRootHeight = 0;
     for (int i = 0; i < rootUnits.length; i++) {
       totalRootWidth += rootUnits[i].subtreeWidth;
+      maxRootHeight = math.max(maxRootHeight, rootUnits[i].subtreeHeight);
       if (i < rootUnits.length - 1) totalRootWidth += _unitGap;
     }
     if (emptyTopSlots > 0) {
       if (rootUnits.isNotEmpty) totalRootWidth += _unitGap;
       totalRootWidth += emptyTopSlots * _nodeWidth +
           math.max(0, emptyTopSlots - 1) * _unitGap;
+      maxRootHeight = math.max(maxRootHeight, _nodeHeight);
+    }
+
+    // Group unlinked lower-tier units into compact rows of at most 3 units wide.
+    final orphanUnits = unlinkedLowerUnitsByTier.values
+        .expand((list) => list)
+        .toList();
+    final orphanRows = <List<_TreeUnit>>[];
+    for (int i = 0; i < orphanUnits.length; i += 3) {
+      orphanRows.add(
+        orphanUnits.sublist(i, math.min(i + 3, orphanUnits.length)),
+      );
     }
 
     double maxOrphanRowWidth = 0;
-    for (final tierList in unlinkedLowerUnitsByTier.values) {
-      double w = 0;
-      for (int i = 0; i < tierList.length; i++) {
-        w += tierList[i].subtreeWidth;
-        if (i < tierList.length - 1) w += _unitGap;
-      }
-      maxOrphanRowWidth = math.max(maxOrphanRowWidth, w);
+    double totalOrphanHeight = 0;
+    for (int r = 0; r < orphanRows.length; r++) {
+      final row = orphanRows[r];
+      maxOrphanRowWidth = math.max(maxOrphanRowWidth, rowWidthOf(row, _unitGap));
+      totalOrphanHeight += rowMaxHeightOf(row);
+      if (r < orphanRows.length - 1) totalOrphanHeight += _childRowGap;
     }
 
     final double treeSpanWidth = math.max(totalRootWidth, maxOrphanRowWidth);
-    final double canvasWidth = math.max(treeSpanWidth + _canvasSidePad * 2, 420);
-    final double canvasHeight = _canopyTopPad +
-        _trunkBottomPad +
-        sortedTiers.length * _nodeHeight +
-        math.max(0, sortedTiers.length - 1) * _tierGap;
+    final double canvasWidth = math.max(treeSpanWidth + _canvasSidePad * 2, 380);
+    final double totalOrphanBlockH =
+        orphanRows.isNotEmpty ? (_tierGap + totalOrphanHeight) : 0;
+    final double canvasHeight =
+        _canopyTopPad + maxRootHeight + totalOrphanBlockH + _trunkBottomPad;
 
-    // 4. Assign exact Rects top-down so every child group sits centered beneath its own parents.
+    // 4. Assign exact Rects top-down using each unit's measured subtreeWidth/Height.
     final nodeRects = <String, Rect>{};
     final positionedWidgets = <Widget>[];
+    final splitTrunkNodes = <String>{};
 
-    void placeUnit(_TreeUnit unit, double startX) {
-      final tierIdx = tierIndexByGen[unit.tier] ?? 0;
-      final y = _canopyTopPad + tierIdx * (_nodeHeight + _tierGap);
+    void placeUnit(_TreeUnit unit, double startX, double y) {
       final ownX = startX + (unit.subtreeWidth - unit.ownWidth) / 2;
 
       if (unit.members.length == 2) {
@@ -711,23 +801,31 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
         );
       }
 
-      if (unit.children.isNotEmpty) {
-        double childrenTotalW = 0;
-        for (int i = 0; i < unit.children.length; i++) {
-          childrenTotalW += unit.children[i].subtreeWidth;
-          if (i < unit.children.length - 1) childrenTotalW += _unitGap;
+      if (unit.childRows.isNotEmpty) {
+        if (unit.isSplitBranch) {
+          for (final m in unit.members) {
+            splitTrunkNodes.add(m.id);
+          }
         }
-        double childCursorX = startX + (unit.subtreeWidth - childrenTotalW) / 2;
-        for (final child in unit.children) {
-          placeUnit(child, childCursorX);
-          childCursorX += child.subtreeWidth + _unitGap;
+        double cursorY = y + _nodeHeight + _tierGap;
+        for (int r = 0; r < unit.childRows.length; r++) {
+          final row = unit.childRows[r];
+          final gap = rowGapFor(unit, row, unit.isSplitBranch && r == 0);
+          final rowW = rowWidthOf(row, gap);
+          double childCursorX = startX + (unit.subtreeWidth - rowW) / 2;
+          for (final child in row) {
+            placeUnit(child, childCursorX, cursorY);
+            childCursorX += child.subtreeWidth + gap;
+          }
+          cursorY += rowMaxHeightOf(row) +
+              (unit.isSplitBranch ? _branchRowGap : _childRowGap);
         }
       }
     }
 
     double rootCursorX = (canvasWidth - totalRootWidth) / 2;
     for (final root in rootUnits) {
-      placeUnit(root, rootCursorX);
+      placeUnit(root, rootCursorX, _canopyTopPad);
       rootCursorX += root.subtreeWidth + _unitGap;
     }
 
@@ -760,44 +858,32 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
       }
     }
 
-    // Place any unlinked lower-tier members without ever overlapping existing cards on that row.
-    for (final entry in unlinkedLowerUnitsByTier.entries) {
-      final tierIdx = tierIndexByGen[entry.key] ?? 0;
-      final rowY = _canopyTopPad + tierIdx * (_nodeHeight + _tierGap);
-      final list = entry.value;
-
-      double rowW = 0;
-      for (int i = 0; i < list.length; i++) {
-        rowW += list[i].subtreeWidth;
-        if (i < list.length - 1) rowW += _unitGap;
-      }
-
-      // Start centered unless that collides with already-placed nodes in the same row.
-      double orphanX = (canvasWidth - rowW) / 2;
-      final existingInRow = nodeRects.values
-          .where((r) => (r.top - rowY).abs() < 1.0)
-          .toList();
-      final proposedSpan = Rect.fromLTWH(orphanX, rowY, rowW, _nodeHeight);
-      final hasOverlap = existingInRow.any((r) => r.overlaps(proposedSpan));
-      if (hasOverlap && existingInRow.isNotEmpty) {
-        final maxRight =
-            existingInRow.map((r) => r.right).reduce(math.max);
-        orphanX = maxRight + _unitGap;
-      }
-
-      for (final orphan in list) {
-        placeUnit(orphan, orphanX);
-        orphanX += orphan.subtreeWidth + _unitGap;
+    // Place any unlinked lower-tier members cleanly below the main tree in compact centered rows.
+    if (orphanRows.isNotEmpty) {
+      double orphanY = _canopyTopPad + maxRootHeight + _tierGap;
+      for (final row in orphanRows) {
+        final rowW = rowWidthOf(row, _unitGap);
+        double orphanX = (canvasWidth - rowW) / 2;
+        for (final orphan in row) {
+          placeUnit(orphan, orphanX, orphanY);
+          orphanX += orphan.subtreeWidth + _unitGap;
+        }
+        orphanY += rowMaxHeightOf(row) + _childRowGap;
       }
     }
 
-    // Expand canvasWidth if any orphan row shifted past the initial right edge.
+    // Expand canvasWidth/Height strictly if any node lies close to the edge.
     double finalCanvasWidth = canvasWidth;
+    double finalCanvasHeight = canvasHeight;
     if (nodeRects.isNotEmpty) {
       final maxNodeRight =
           nodeRects.values.map((r) => r.right).reduce(math.max);
+      final maxNodeBottom =
+          nodeRects.values.map((r) => r.bottom).reduce(math.max);
       finalCanvasWidth =
           math.max(finalCanvasWidth, maxNodeRight + _canvasSidePad);
+      finalCanvasHeight =
+          math.max(finalCanvasHeight, maxNodeBottom + _trunkBottomPad);
     }
 
     return DecoratedBox(
@@ -820,13 +906,13 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
         maxScale: 4.0,
         child: SizedBox.expand(
           child: Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(6),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.center,
               child: SizedBox(
                 width: finalCanvasWidth,
-                height: canvasHeight,
+                height: finalCanvasHeight,
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -844,6 +930,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                         painter: _FamilyLinesPainter(
                           members: members,
                           nodeRects: nodeRects,
+                          splitTrunkNodes: splitTrunkNodes,
                           color: const Color(0xFF6D4C41),
                         ),
                       ),
@@ -980,7 +1067,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(20),
       child: SizedBox(
         width: _nodeWidth,
         height: _nodeHeight,
@@ -993,26 +1080,26 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
               children: [
                 // Circular leaf-framed portrait bubble
                 Container(
-                  padding: const EdgeInsets.all(3),
+                  padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.white,
                     border: Border.all(
                       color: ringColor,
-                      width: isMe ? 2.8 : 2.0,
+                      width: isMe ? 2.6 : 1.8,
                     ),
                     boxShadow: [
                       BoxShadow(
                         color: isMe
                             ? AppTheme.primaryPurple.withValues(alpha: 0.30)
                             : const Color(0xFF2E522B).withValues(alpha: 0.18),
-                        blurRadius: isMe ? 12 : 8,
-                        offset: const Offset(0, 4),
+                        blurRadius: isMe ? 10 : 6,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
                   child: CircleAvatar(
-                    radius: 26,
+                    radius: 21,
                     backgroundColor: isMe
                         ? AppTheme.softLavender
                         : const Color(0xFFEAF5E6),
@@ -1022,7 +1109,7 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                     child: !hasAvatar
                         ? Icon(
                             Icons.person_rounded,
-                            size: 28,
+                            size: 24,
                             color: isMe
                                 ? AppTheme.primaryPurple
                                 : const Color(0xFF4F8748),
@@ -1030,28 +1117,28 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                         : null,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 3),
                 // Compact rounded name & relation pill
                 Container(
-                  constraints: const BoxConstraints(maxWidth: _nodeWidth - 4),
+                  constraints: const BoxConstraints(maxWidth: _nodeWidth - 2),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: isMe
                         ? const Color(0xFFF6F2FF)
-                        : Colors.white.withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(12),
+                        : Colors.white.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isMe
                           ? AppTheme.primaryPurple.withValues(alpha: 0.7)
                           : const Color(0xFFB5D6AD),
-                      width: isMe ? 1.4 : 1.0,
+                      width: isMe ? 1.3 : 1.0,
                     ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.06),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+                        blurRadius: 3,
+                        offset: const Offset(0, 1.5),
                       ),
                     ],
                   ),
@@ -1064,10 +1151,10 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.textDark,
-                          height: 1.15,
+                          height: 1.1,
                         ),
                       ),
                       Text(
@@ -1076,8 +1163,8 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 9.5,
-                          height: 1.15,
+                          fontSize: 8.2,
+                          height: 1.1,
                           color: isMe
                               ? AppTheme.primaryPurple
                               : const Color(0xFF536851),
@@ -1092,13 +1179,13 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
             ),
             if (isAdmin)
               Positioned(
-                top: 2,
-                right: 12,
+                top: 0,
+                right: 10,
                 child: InkWell(
                   onTap: () => _showConnectLinesDialog(member, allMembers),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -1108,14 +1195,14 @@ class _FamilyTreeScreenState extends State<FamilyTreeScreen> {
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 4,
+                          blurRadius: 3,
                           offset: const Offset(0, 1),
                         ),
                       ],
                     ),
                     child: const Icon(
                       Icons.link_rounded,
-                      size: 12,
+                      size: 11,
                       color: AppTheme.primaryPurple,
                     ),
                   ),
@@ -1133,7 +1220,10 @@ class _TreeUnit {
   final int tier;
   final double ownWidth;
   final List<_TreeUnit> children = [];
+  List<List<_TreeUnit>> childRows = const [];
+  bool isSplitBranch = false;
   double subtreeWidth = 0;
+  double subtreeHeight = 0;
 
   _TreeUnit({
     required this.members,
@@ -1222,16 +1312,16 @@ class _OrganicTreePainter extends CustomPainter {
       ..close();
 
     final trunkPaint = Paint()
-      ..shader = LinearGradient(
+      ..shader = const LinearGradient(
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
-        colors: const [
+        colors: [
           Color(0xFF6B472E),
           Color(0xFF8C623F),
           Color(0xFF9F7550),
           Color(0xFF6E4B32),
         ],
-        stops: const [0.0, 0.35, 0.62, 1.0],
+        stops: [0.0, 0.35, 0.62, 1.0],
       ).createShader(
         Rect.fromLTRB(
           canopyCenterX - trunkBaseHalfW * 2.2,
@@ -1449,11 +1539,13 @@ class _OrganicTreePainter extends CustomPainter {
 class _FamilyLinesPainter extends CustomPainter {
   final List<FamilyMember> members;
   final Map<String, Rect> nodeRects;
+  final Set<String> splitTrunkNodes;
   final Color color;
 
   const _FamilyLinesPainter({
     required this.members,
     required this.nodeRects,
+    this.splitTrunkNodes = const {},
     required this.color,
   });
 
@@ -1461,7 +1553,7 @@ class _FamilyLinesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final spousePaint = Paint()
       ..color = const Color(0xFF7D5A44)
-      ..strokeWidth = 2.6
+      ..strokeWidth = 2.4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
@@ -1481,29 +1573,29 @@ class _FamilyLinesPainter extends CustomPainter {
 
       final left = r1.left < r2.left ? r1 : r2;
       final right = r1.left < r2.left ? r2 : r1;
-      final y = left.top + 32;
-      final startX = left.center.dx + 28;
-      final endX = right.center.dx - 28;
+      final y = left.top + 26;
+      final startX = left.center.dx + 22;
+      final endX = right.center.dx - 22;
       final midX = (startX + endX) / 2;
 
       final vine = Path()
         ..moveTo(startX, y)
-        ..quadraticBezierTo(midX, y + 6, endX, y);
+        ..quadraticBezierTo(midX, y + 5, endX, y);
       canvas.drawPath(vine, spousePaint);
 
       // Small decorative blossom/heart node between spouses.
       canvas.drawCircle(
-        Offset(midX, y + 3),
-        5.5,
+        Offset(midX, y + 2.5),
+        4.5,
         Paint()..color = const Color(0xFFE57399),
       );
       canvas.drawCircle(
-        Offset(midX, y + 3),
-        5.5,
+        Offset(midX, y + 2.5),
+        4.5,
         Paint()
           ..color = Colors.white
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4,
+          ..strokeWidth = 1.2,
       );
     }
 
@@ -1543,16 +1635,17 @@ class _FamilyLinesPainter extends CustomPainter {
         final p1 = parentRects[0];
         final p2 = parentRects[1];
         startX = (p1.center.dx + p2.center.dx) / 2;
-        startY = math.max(p1.top + 35, (p1.bottom + p2.bottom) / 2 - 4);
+        startY = math.max(p1.top + 30, (p1.bottom + p2.bottom) / 2 - 4);
       } else {
         startX = parentRects[0].center.dx;
         startY = parentRects[0].bottom - 4;
       }
 
+      final isSplitParent = pIds.any(splitTrunkNodes.contains);
       final branchColor = branchColors[laneIdx % branchColors.length];
       final mainBranchPaint = Paint()
         ..color = branchColor.withValues(alpha: 0.88)
-        ..strokeWidth = 3.0
+        ..strokeWidth = isSplitParent ? 3.4 : 2.6
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
 
@@ -1560,31 +1653,73 @@ class _FamilyLinesPainter extends CustomPainter {
         ..color = const Color(0xFF6DA85E).withValues(alpha: 0.82)
         ..style = PaintingStyle.fill;
 
+      // Group kids by row Y so wrapped rows (e.g. 2+1 children or 2+3 couples) connect cleanly.
+      final rowsByY = <int, List<Rect>>{};
       for (final kid in kids) {
         final kr = nodeRects[kid.id]!;
-        final endX = kr.center.dx;
-        final endY = kr.top + 4;
-        final midY = startY + (endY - startY) * 0.52;
+        final bucket = (kr.top / 20).round();
+        rowsByY.putIfAbsent(bucket, () => []).add(kr);
+      }
+      final sortedBuckets = rowsByY.keys.toList()..sort();
 
-        final path = Path()
-          ..moveTo(startX, startY)
-          ..cubicTo(
-            startX,
-            midY,
-            endX,
-            midY - 8,
-            endX,
-            endY,
+      if (sortedBuckets.length >= 2) {
+        // Draw a central trunk stem straight down between upper branches to lower row hub.
+        final lowestRowTop = rowsByY[sortedBuckets.last]!
+            .map((r) => r.top)
+            .reduce(math.min);
+        final hubY = lowestRowTop - 26;
+
+        canvas.drawLine(
+          Offset(startX, startY),
+          Offset(startX, hubY),
+          Paint()
+            ..color = branchColor.withValues(alpha: 0.82)
+            ..strokeWidth = isSplitParent ? 4.2 : 2.8
+            ..strokeCap = StrokeCap.round,
+        );
+
+        for (final bucket in sortedBuckets) {
+          final rowRects = rowsByY[bucket]!;
+          final rowTop = rowRects.map((r) => r.top).reduce(math.min);
+          final rowStartY = bucket == sortedBuckets.first
+              ? startY
+              : rowTop - 26;
+
+          for (final kr in rowRects) {
+            final endX = kr.center.dx;
+            final endY = kr.top + 3;
+            final midY = rowStartY + (endY - rowStartY) * 0.5;
+            final path = Path()
+              ..moveTo(startX, rowStartY)
+              ..cubicTo(startX, midY, endX, midY - 6, endX, endY);
+            canvas.drawPath(path, mainBranchPaint);
+          }
+
+          canvas.drawCircle(
+            Offset(startX, rowStartY),
+            3.5,
+            Paint()..color = branchColor,
           );
-        canvas.drawPath(path, mainBranchPaint);
+        }
+      } else {
+        for (final kid in kids) {
+          final kr = nodeRects[kid.id]!;
+          final endX = kr.center.dx;
+          final endY = kr.top + 3;
+          final midY = startY + (endY - startY) * 0.52;
 
-        // Small sprouted leaf bud along wider branches for a tree feel.
-        final dx = endX - startX;
-        if (dx.abs() > 48) {
-          final budX = startX + dx * 0.45;
-          final budY = midY - 4;
-          final angle = dx > 0 ? -0.5 : 0.5;
-          _drawTinyLeaf(canvas, Offset(budX, budY), 9, angle, leafBudPaint);
+          final path = Path()
+            ..moveTo(startX, startY)
+            ..cubicTo(startX, midY, endX, midY - 8, endX, endY);
+          canvas.drawPath(path, mainBranchPaint);
+
+          final dx = endX - startX;
+          if (dx.abs() > 38) {
+            final budX = startX + dx * 0.45;
+            final budY = midY - 4;
+            final angle = dx > 0 ? -0.5 : 0.5;
+            _drawTinyLeaf(canvas, Offset(budX, budY), 8, angle, leafBudPaint);
+          }
         }
       }
 
@@ -1622,6 +1757,7 @@ class _FamilyLinesPainter extends CustomPainter {
   bool shouldRepaint(covariant _FamilyLinesPainter oldDelegate) {
     return oldDelegate.members != members ||
         oldDelegate.nodeRects.length != nodeRects.length ||
+        oldDelegate.splitTrunkNodes.length != splitTrunkNodes.length ||
         oldDelegate.color != color;
   }
 }
